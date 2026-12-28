@@ -1,5 +1,5 @@
 // 최신 화면을 먼저 받고, 느리거나 끊기면 저장해 둔 화면을 보여 줌
-var CACHE = 'olpam-v1';
+var CACHE = 'olpam-v2';
 var FILES = ['./', 'manifest.json', 'icon-192.png'];
 
 self.addEventListener('install', function(e) {
@@ -22,7 +22,7 @@ self.addEventListener('fetch', function(e) {
     });
   e.respondWith(caches.match(key).then(function(saved) {
     if (!saved) return net;
-    var slow = new Promise(function(done){ setTimeout(function(){ done(saved); }, 1500); });
+    var slow = new Promise(function(done){ setTimeout(function(){ done(saved); }, 400); });
     return Promise.race([net.catch(function(){ return saved; }), slow]);
   }));
 });

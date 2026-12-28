@@ -15,6 +15,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="600">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -91,13 +93,14 @@
   .chip.wait { background:#f1f1ee; color:#66695f; border:1.5px solid #d3d5cc; }
   /* 내가 오늘 눌렀는지 (비료 링크 버튼 안) */
   .press { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;
-    min-height:58px; margin:9px 0 3px; padding:0 9px 0 20px; border-radius:999px; color:#fff;
-    font-size:18px; font-weight:900; letter-spacing:-.3px; text-decoration:none;
+    min-height:58px; margin:9px 0 3px; padding:0 8px 0 17px; border-radius:999px; color:#fff;
+    font-size:clamp(13.5px,4.6vw,18px); font-weight:900; letter-spacing:-.3px; text-decoration:none;
     text-shadow:0 1px 2px rgba(0,0,0,.22); -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;
     box-shadow:0 5px 0 rgba(0,0,0,.20),0 9px 16px rgba(0,60,30,.18),inset 0 2px 0 rgba(255,255,255,.45); }
   .press:active { transform:translateY(4px);
     box-shadow:0 1px 0 rgba(0,0,0,.20),0 3px 8px rgba(0,60,30,.16),inset 0 2px 0 rgba(255,255,255,.45); }
-  .press .state { flex:0 0 auto; padding:8px 14px; border-radius:999px; font-size:15px; font-weight:900;
+  .press > span:first-child { white-space:nowrap; }
+  .press .state { flex:0 0 auto; padding:8px 13px; border-radius:999px; font-size:14.5px; font-weight:900;
     background:#fff; color:#c25e00; text-shadow:none; white-space:nowrap; }
   .press.pressed { background:#e3f3e1; color:#2b5a35; text-shadow:none;
     box-shadow:inset 0 0 0 2px #9fd6a6; }
@@ -140,6 +143,37 @@
   .pair button { flex:1 1 0; min-width:0; min-height:46px; margin:0; padding:0 8px; font-size:14.5px; font-weight:800;
     white-space:nowrap; text-shadow:none; box-shadow:0 2px 6px rgba(0,60,30,.08); }
   .pair button:active { transform:translateY(1px); box-shadow:none; }
+  .soft-gray { background:#f3f5f5; color:#9aa3a6; border:1.5px solid #e4e8e9; box-shadow:none !important; font-weight:700 !important; }
+  .me-name { color:#1240b5; font-size:28px; letter-spacing:-.5px; }
+  .soon { color:#b3480a; }
+  .auto-note { font-size:12.5px; color:#7c8b7e; text-align:center; margin-top:4px; }
+  .report-link { display:block; margin:18px auto 4px; width:auto; min-height:44px; background:none; box-shadow:none;
+    color:#54705a; text-shadow:none; font-size:14.5px; font-weight:700; text-decoration:underline; text-underline-offset:4px; }
+  .report-link:active { transform:none; box-shadow:none; opacity:.6; }
+  /* 방장에게 알리기 (메신저 모양 화면) */
+  #view-report { position:fixed; inset:0; z-index:5; margin:0 auto; max-width:480px; display:flex; flex-direction:column;
+    background:#c9dff0; height:100vh; height:100dvh; }
+  .chat-top { display:flex; align-items:center; gap:4px; padding:8px 12px 8px 4px; background:rgba(255,255,255,.72); }
+  .chat-top button { width:46px; min-height:46px; margin:0; background:none; box-shadow:none; color:#24382a; text-shadow:none; font-size:26px; }
+  .chat-top b { font-size:17.5px; color:#1d3320; } .chat-top small { display:block; font-size:12.5px; color:#5c6f73; font-weight:600; }
+  .chat-body { flex:1; overflow-y:auto; padding:14px 12px 18px; }
+  .chat-day { width:max-content; margin:0 auto 14px; padding:4px 13px; border-radius:999px; background:rgba(40,70,90,.16); color:#38505e; font-size:12.5px; font-weight:700; }
+  .chat-left { display:flex; gap:9px; margin-bottom:14px; }
+  .chat-face { flex:0 0 42px; height:42px; border-radius:15px; background:#fff; display:flex; align-items:center; justify-content:center; font-size:23px; }
+  .chat-who { font-size:13px; color:#38505e; font-weight:700; margin:1px 0 5px; }
+  .bubble { display:inline-block; max-width:270px; padding:10px 13px; border-radius:4px 16px 16px 16px; background:#fff; color:#1d2b22;
+    font-size:16px; line-height:1.5; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; box-shadow:0 1px 2px rgba(20,50,70,.12); }
+  .chat-right { display:flex; justify-content:flex-end; align-items:flex-end; gap:6px; margin-bottom:12px; }
+  .chat-right .bubble { border-radius:16px 4px 16px 16px; background:#ffe98a; }
+  .chat-time { font-size:11.5px; color:#54707f; white-space:nowrap; }
+  .pick { display:flex; flex-wrap:wrap; gap:8px; margin-top:9px; }
+  .pick button { width:auto; min-height:42px; margin:0; padding:0 16px; font-size:15.5px; background:#fff; color:#24506b; text-shadow:none;
+    border:1.5px solid #9dbfd6; box-shadow:none; }
+  .pick button.on { background:#24506b; color:#fff; border-color:#24506b; }
+  .chat-bar { display:flex; gap:8px; align-items:flex-end; padding:9px 10px calc(9px + env(safe-area-inset-bottom)); background:#fff; }
+  .chat-bar textarea { flex:1; min-width:0; height:66px; resize:none; border:0; outline:none; background:#f2f5f6; border-radius:16px; padding:10px 13px;
+    font:600 16px/1.45 -apple-system,'Malgun Gothic',sans-serif; color:#1d2b22; }
+  .chat-bar button { width:66px; min-height:46px; margin:0; border-radius:15px; background:#ffd84a; color:#4a3900; text-shadow:none; box-shadow:none; font-size:16px; }
   .soft-rose { background:#ffeceb; color:#a8433f; border:1.5px solid #f6cbc8; }
   .soft-lilac { background:#eeecff; color:#5148a0; border:1.5px solid #d3cef6; }
   .leave-note { background:#fff6e6; border:1.5px solid #f7dcae; color:#7c4d08; border-radius:16px; padding:11px 14px;
@@ -184,6 +218,7 @@
   <!-- 첫 화면 -->
   <section id="view-home">
     <div class="banner" id="home-banner" onclick="openInstall()">📱 바탕화면에 설치하면 바로 열려요</div>
+    <button class="green hidden" id="back-btn" onclick="openLast()"></button>
     <div class="card">
       <div class="card-title">🔍 내 닉네임 찾기</div>
       <input id="search" type="text" placeholder="닉네임 또는 초성 (예: ㄱㅈ)"
@@ -194,7 +229,7 @@
     <div class="hint" style="font-weight:800;font-size:15px;margin:4px 0 2px;">아직 팀이 없나요?</div>
     <button class="orange" onclick="fillCode('reg-entry');show('view-register')">🌾 처음 신청하기</button>
     <button class="yellow" onclick="location.href='https://open.kakao.com/o/shFPLtBf'">💬 방장문의</button>
-    <div class="admin-link"><a href="#" onclick="show('view-admin-login');return false;">Gapja2027</a></div>
+    <div class="admin-link"><a href="#" onclick="goAdmin();return false;">Gapja2027</a></div>
   </section>
 
   <!-- 비밀번호 -->
@@ -224,13 +259,24 @@
       <div id="leave-left" class="hint"></div>
       <button class="yellow" onclick="window.open('https://alwayzshop.page.link/qXXmVsws8Fe9iNmu9','_blank')">🎁 QR선물 받기</button>
       <div id="mates"></div>
+      <div class="auto-note">이 화면에서 로그인 없이 접속됨</div>
     </div>
     <div class="leave-note hidden" id="leave-note"></div>
     <div class="pair">
-      <button class="soft-rose" id="leave-btn" onclick="openModal('leave-modal')">올팜그만하기</button>
-      <button class="soft-lilac" onclick="logout()">다른 사람으로 바꾸기</button>
+      <button class="soft-gray" id="leave-btn" onclick="openModal('leave-modal')">올팜그만하기</button>
+      <button class="soft-lilac" onclick="show('view-home')">홈으로 이동</button>
     </div>
     <button class="install-link hidden" id="install-btn" onclick="openInstall()">📱 바탕화면 설치하기</button>
+    <button class="report-link" onclick="openReport()">상습 미방문자 알리기</button>
+  </section>
+
+  <!-- 방장에게 알리기 -->
+  <section id="view-report" class="hidden">
+    <div class="chat-top"><button aria-label="뒤로" onclick="show('view-team')">‹</button>
+      <div><b>갑자 방장</b><small>보낸 내용은 방장에게만 전달돼요</small></div></div>
+    <div class="chat-body" id="chat-body"></div>
+    <div class="chat-bar"><textarea id="chat-text" maxlength="200" placeholder="위에서 이름을 골라 주세요"></textarea>
+      <button onclick="askReport()">전송</button></div>
   </section>
 
   <!-- 신청 -->
@@ -240,7 +286,8 @@
       <label class="field" for="reg-nick">닉네임</label>
       <input id="reg-nick" type="text" placeholder="닉네임" autocomplete="off" autocapitalize="off">
       <label class="field" for="reg-link">비료 링크</label>
-      <input id="reg-link" type="url" placeholder="비료 링크 붙여넣기" autocomplete="off" autocapitalize="off">
+      <input id="reg-link" type="text" inputmode="url" placeholder="비료 링크 붙여넣기" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div class="hint hidden" id="reg-link-ok" style="color:#137033;font-weight:700;">✓ 올팜 링크만 남겼어요</div>
       <label class="field" for="reg-pin">비밀번호 숫자 4자리</label>
       <input id="reg-pin" class="pin-mask" type="text" inputmode="numeric" maxlength="4" placeholder="····" autocomplete="off">
       <label class="field" for="reg-entry">📢 방장 공지 입장 코드</label>
@@ -275,6 +322,7 @@
 
   <!-- 방장 -->
   <section id="view-admin" class="hidden admin">
+    <button class="soft-lilac" style="min-height:48px;font-size:16px;text-shadow:none;box-shadow:none;margin:0 0 12px;" onclick="show('view-home')">🏠 홈으로</button>
     <div class="card" id="admin-body"></div>
     <div class="card">
       <h3 style="margin-top:0;">팀 보기</h3>
@@ -291,11 +339,13 @@
       <h3>하루 초기화 시간</h3>
       <select id="reset-hour" aria-label="하루 초기화 시간"></select>
       <button class="green" onclick="adminSetResetHour()">초기화 시간 저장</button>
+      <h3>텔레그램 알림</h3>
+      <div id="tg-box"></div>
       <h3>방장 비밀번호 변경</h3>
       <input id="new-admin-pw" type="password" placeholder="새 비밀번호">
       <button class="orange" onclick="adminChangePw()">비밀번호 변경</button>
       <button class="gray" onclick="adminRefresh()">새로고침</button>
-      <button class="gray" onclick="show('view-home')">첫 화면으로</button>
+      <button class="gray" onclick="adminLogout()">방장 로그아웃</button>
     </div>
   </section>
 </div>
@@ -320,6 +370,15 @@
   </div>
 </div>
 
+<!-- 미방문 확인 -->
+<div id="report-modal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="done-title" id="report-ask"></div>
+    <button class="green" style="margin-top:14px;" onclick="sendReport()">전송하기</button>
+    <button class="back-link" onclick="closeModal('report-modal')">취소</button>
+  </div>
+</div>
+
 <!-- 바탕화면 설치 팝업 -->
 <div id="install-modal" class="modal-bg hidden">
   <div class="modal">
@@ -338,7 +397,7 @@ var CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbxwgKhuUdXeHA8RaHrPsdMe4O5V4riA5g31CIywPtzg_Wp8cajihVsGCEnDqs9UGdh_/exec'
 };
 
-var people = [], selected = null, adminPassword = '';
+var people = [], selected = null, adminToken = '';
 var mateLinks = {}, adminNames = {}; // 버튼에는 회원ID만 넣고 링크·닉네임은 여기서 찾음
 var LINK_RE = /^https:\/\/(alwayzshop\.page\.link|go-alwayz\.ilevit\.com|link\.prod\.ilevit\.com)\/[A-Za-z0-9\-._~%\/?=&+#:]+$/i;
 var LINK_ERR = '올팜 비료 링크가 아니에요. 링크를 다시 확인하고, 계속 안 되면 방장에게 문의해 주세요.';
@@ -371,7 +430,11 @@ function api(action, data, keepalive) {
     keepalive: !!keepalive, // 올웨이즈 앱으로 넘어가도 전송이 끊기지 않게
     body: JSON.stringify(data)
   }).then(function(r){ return r.json(); })
-    .then(function(res){ clearTimeout(timer); return res; }, function(e){ clearTimeout(timer); throw e; });
+    .then(function(res){
+      clearTimeout(timer);
+      if (res && res.notify) api('notify', {}, true).catch(function(){}); // 방장 알림은 화면과 따로 뒤에서 보냄
+      return res;
+    }, function(e){ clearTimeout(timer); throw e; });
 }
 /** 접속이 몰리거나 연결이 끊기면 자동으로 다시 시도 (모두 3번). 오래 걸리면 버튼에 알려 줌 */
 function apiRetry(action, data, btn) {
@@ -388,9 +451,13 @@ function apiRetry(action, data, btn) {
 }
 function digits(id) { return document.getElementById(id).value.normalize('NFKC').replace(/\D/g, ''); }
 function show(id) {
-  ['view-home','view-pin','view-team','view-register','view-done','view-admin-login','view-admin']
+  ['view-home','view-pin','view-team','view-report','view-register','view-done','view-admin-login','view-admin']
     .forEach(function(v){ document.getElementById(v).classList.toggle('hidden', v !== id); });
   window.scrollTo(0, 0);
+  if (id !== 'view-team') wantTeam = false;
+  if (id === 'view-team') store('olpam_last', 'team');
+  if (id === 'view-admin') store('olpam_last', 'admin');
+  if (id === 'view-home') updateBackBtn();
   if (id === 'view-home' && Date.now() - peopleAt > 20000) loadPeople(); // 오래 열어 둔 화면이면 목록을 새로 받음
 }
 function isShown(id) { return !document.getElementById(id).classList.contains('hidden'); }
@@ -541,32 +608,48 @@ function submitPin() {
         err.textContent = res.error; return;
       }
       selected.pinSet = true; store('olpam_people', people);
-      clearMyData();
+      clearMyData(); curTeam = null; leaving = false; acked = false;
       setToken(res.token);
+      document.getElementById('search').value = ''; renderPeople();
       renderTeam(res.me, res.team);
       maybeInstallPopup();
     })
     .catch(function(){ btn.disabled = false; btn.textContent = label; err.textContent = NET_ERR; });
 }
 function clearMyData() { ['olpam_view','olpam_pressed','olpam_pending'].forEach(drop); }
-function autoLogin() {
+/* ---- 다시 접속하면 마지막에 로그인한 화면으로 ---- */
+var wantTeam = false; // 저장된 화면이 없어 서버 응답을 기다려 팀 화면을 열어야 할 때
+function start() {
   people = load('olpam_people', []);
-  if (!getToken()) { loadPeople(); return; }
+  if (!openLast()) { updateBackBtn(); loadPeople(); return; }
+  setTimeout(loadPeople, 1500);
+}
+/** 마지막 화면 열기. 로그인한 적이 없으면 false */
+function openLast() {
+  var admin = getAdminToken(), team = getToken();
+  if (admin && (load('olpam_last', 'team') === 'admin' || !team)) { openAdmin(); return true; }
+  if (!team) return false;
   var saved = load('olpam_view', null);
   if (saved && saved.me && saved.team) { // 지난 화면을 먼저 보여 주고 뒤에서 갱신
     renderTeam(saved.me, saved.team);
     maybeInstallPopup();
-  }
+  } else wantTeam = true;
   refreshTeam();
-  setTimeout(loadPeople, 1500);
+  return true;
+}
+function updateBackBtn() {
+  var btn = document.getElementById('back-btn'), saved = load('olpam_view', null);
+  var admin = getAdminToken() && (load('olpam_last', 'team') === 'admin' || !getToken());
+  btn.classList.toggle('hidden', !admin && !getToken());
+  btn.textContent = admin ? '방장 화면으로 가기' : (saved && saved.me ? saved.me.nickname + ' 님 팀 화면으로 가기' : '내 팀 화면으로 가기');
 }
 function goHomeSignedOut() {
   drop('olpam_token'); mem.token = ''; clearMyData();
   curMe = curTeam = null; leaving = acked = false; lastMates = '';
   document.getElementById('modal').classList.add('hidden');
-  loadPeople(); show('view-home');
+  loadPeople();
+  if (!isShown('view-admin')) show('view-home');
 }
-function logout() { goHomeSignedOut(); }
 
 /* ---- 내 팀 ---- */
 var curMe = null, curTeam = null, refreshing = false, lastRefresh = 0, leaving = false, acked = false, lastMates = '';
@@ -595,8 +678,9 @@ function refreshTeam() {
     refreshing = false;
     if (token !== getToken()) return;
     if (res.ok) {
-      var first = !curTeam;
+      var first = wantTeam;
       if (first || isShown('view-team')) renderTeam(res.me, res.team);
+      else store('olpam_view', { me: res.me, team: res.team });
       if (first) maybeInstallPopup();
     } else if (res.auth) goHomeSignedOut();
   }).catch(function(){ refreshing = false; if (!curTeam) loadPeople(); });
@@ -609,7 +693,8 @@ function renderTeam(me, team) {
   var left = document.getElementById('leave-left');
   if (team.leaveDeadline) {
     var hours = Math.max(0, Math.round((new Date(team.leaveDeadline) - new Date()) / 3600000));
-    left.textContent = '체크 안 하면 ' + hours + '시간 뒤 자동 탈퇴';
+    left.innerHTML = (hours <= 24 ? '<b class="soon">⏰ ' + hours + '시간 뒤 자동 탈퇴 예정</b>' : '미체크시 3일 뒤 자동 탈퇴') +
+      '<br>(대기인원 자동 추가)';
   } else left.textContent = '';
   mateLinks = {};
   var html = team.mates.map(function(m) {
@@ -627,7 +712,7 @@ function renderTeam(me, team) {
   }).join('');
   var box = document.getElementById('mates');
   if (html !== lastMates || !box.firstChild) { box.innerHTML = html; lastMates = html; } // 바뀐 것이 있을 때만 다시 그림
-  document.getElementById('team-name').textContent = me.nickname + ' 님의 팀';
+  document.getElementById('team-name').innerHTML = '<span class="me-name">' + esc(me.nickname) + '</span> 님의 팀';
   document.getElementById('team-summary').textContent =
     '오늘 내 링크를 누른 팀원 ' + pressedMe + '/' + team.mates.length;
   var asked = !!(team.leaveRequested || leaving), note = document.getElementById('leave-note');
@@ -690,10 +775,18 @@ function flushPending() {
   });
 }
 /** 올웨이즈 앱에서 돌아왔을 때: 누른 표시를 바로 보여 주고 뒤에서 갱신 */
+var hiddenAt = 0;
 function onReturn() {
-  if (document.visibilityState === 'hidden' || !getToken()) return;
-  if (curTeam && isShown('view-team')) renderTeam(curMe, curTeam);
+  if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+  var away = hiddenAt ? Date.now() - hiddenAt : 0;
+  hiddenAt = 0;
+  // 홈에 둔 채 나갔다가 1분 뒤 다시 들어오면 마지막 화면으로
+  if (away > 60000 && isShown('view-home') && !document.getElementById('search').value) { openLast(); return; }
+  if (isShown('view-admin') && away > 30000) loadAdmin();
+  if (!getToken()) return;
   flushPending();
+  if (!isShown('view-team')) return;
+  if (curTeam) renderTeam(curMe, curTeam);
   if (Date.now() - lastRefresh > 3000) refreshTeam();
 }
 document.addEventListener('visibilitychange', onReturn);
@@ -727,10 +820,84 @@ function requestLeave() {
   }).catch(function(){ undo(NET_ERR); });
 }
 
+/* ---- 방장에게 알리기 ---- */
+var reportId = '';
+function chatTime() {
+  var d = new Date(), h = d.getHours();
+  return (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + ':' + ('0' + d.getMinutes()).slice(-2);
+}
+function openReport() {
+  if (!curTeam) return;
+  reportId = '';
+  var d = new Date();
+  document.getElementById('chat-body').innerHTML = '<div class="chat-day">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일</div>' +
+    '<div class="chat-left"><div class="chat-face">🌱</div><div><div class="chat-who">갑자 방장</div>' +
+    '<div class="bubble">자주 안 들어오는 팀원이 있나요?\n이름을 골라 주세요.</div><div class="pick">' +
+    curTeam.mates.map(function(m){ return '<button id="pick-' + esc(m.id) + '" onclick="pickReport(\'' + esc(m.id) + '\')">' + esc(m.nickname) + '</button>'; }).join('') +
+    '</div></div></div>';
+  document.getElementById('chat-text').value = '';
+  show('view-report');
+}
+function reportName() {
+  var m = curTeam.mates.filter(function(x){ return x.id === reportId; })[0];
+  return m ? m.nickname : '';
+}
+function pickReport(id) {
+  reportId = id;
+  curTeam.mates.forEach(function(m){ document.getElementById('pick-' + m.id).classList.toggle('on', m.id === id); });
+  document.getElementById('chat-text').value = reportName() + ' 님이 5회 이상 미방문이에요. 확인 부탁드려요!';
+}
+function askReport() {
+  if (!reportId) { toast('위에서 이름을 먼저 골라 주세요.'); return; }
+  document.getElementById('report-ask').innerHTML = esc(reportName()) + ' 님,<br>5회 이상 미방문이 맞나요?';
+  openModal('report-modal');
+}
+function sendReport() {
+  closeModal('report-modal');
+  var body = document.getElementById('chat-body'), text = document.getElementById('chat-text').value.trim(), id = reportId;
+  var row = document.createElement('div');
+  row.className = 'chat-right';
+  row.innerHTML = '<span class="chat-time">보내는 중</span><div class="bubble">' + esc(text || reportName() + ' 님 미방문') + '</div>';
+  body.appendChild(row); body.scrollTop = body.scrollHeight;
+  document.getElementById('chat-text').value = ''; document.getElementById('pick-' + id).classList.remove('on'); reportId = '';
+  var time = row.querySelector('.chat-time');
+  api('reportAbsent', { token: getToken(), targetId: id, text: text }, true).then(function(res) {
+    if (res.auth) { goHomeSignedOut(); return; }
+    time.textContent = res.ok ? chatTime() : '전송 안 됨';
+    var note = document.createElement('div');
+    note.className = 'chat-day'; note.style.margin = '4px auto 12px';
+    note.textContent = res.ok ? '방장에게 전달했어요' : res.error;
+    body.appendChild(note); body.scrollTop = body.scrollHeight;
+  }).catch(function(){ time.textContent = '전송 안 됨'; toast(NET_ERR); });
+}
+
 /* ---- 신청 ---- */
+/** 붙여 넣은 글에서 올팜 링크만 꺼냄 (한글·설명 글은 버림). 없으면 '' */
+function extractLink(text) {
+  var m = String(text).match(/(alwayzshop\.page\.link|go-alwayz\.ilevit\.com|link\.prod\.ilevit\.com)(\/[A-Za-z0-9\-._~%\/?=&+#:]+)/i);
+  if (!m) return '';
+  var path = m[2].replace(/[.,:]+$/, '');
+  try { if (/[ㄱ-힝]/.test(decodeURIComponent(path))) path = path.split(/[?#]/)[0]; } catch (e) { path = path.split(/[?#]/)[0]; }
+  return 'https://' + m[1].toLowerCase() + path;
+}
+function cleanLink(text) {
+  var el = document.getElementById('reg-link'), link = extractLink(text), err = document.getElementById('reg-err');
+  el.value = link || String(text).replace(/[ㄱ-ㅎㅏ-ㅣ가-힣\s]+/g, '');
+  document.getElementById('reg-link-ok').classList.toggle('hidden', !link || link === String(text).trim());
+  err.textContent = link || !el.value ? '' : LINK_ERR;
+}
+document.getElementById('reg-link').addEventListener('paste', function(e) {
+  var t = e.clipboardData && e.clipboardData.getData('text');
+  if (t) { e.preventDefault(); cleanLink(t); }
+});
+document.getElementById('reg-link').addEventListener('input', function(e) {
+  if (!e.isComposing && /[ㄱ-ㅎㅏ-ㅣ가-힣\s]/.test(this.value)) cleanLink(this.value); // 키보드의 붙여넣기 단추로 넣은 경우
+});
+document.getElementById('reg-link').addEventListener('change', function(){ if (this.value.trim()) cleanLink(this.value); });
+
 function submitRegister() {
   var btn = document.getElementById('reg-btn'), err = document.getElementById('reg-err');
-  var link = document.getElementById('reg-link').value.trim();
+  var link = extractLink(document.getElementById('reg-link').value);
   if (!document.getElementById('reg-nick').value.trim()) { err.textContent = '닉네임을 입력해 주세요.'; return; }
   if (!LINK_RE.test(link)) { err.textContent = LINK_ERR; return; }
   if (!/^\d{4}$/.test(digits('reg-pin'))) { err.textContent = '비밀번호는 숫자 4자리예요.'; return; }
@@ -753,26 +920,50 @@ function submitRegister() {
 
 /* ---- 방장 ---- */
 var adminD = null, adminBusy = 0;
+function getAdminToken() { return adminToken || load('olpam_admin', ''); }
+function setAdminToken(t) { adminToken = t; if (t) store('olpam_admin', t); else drop('olpam_admin'); }
+function goAdmin() { if (getAdminToken()) openAdmin(); else show('view-admin-login'); }
+/** 저장해 둔 방장 화면을 먼저 보여 주고 뒤에서 새로 받음 */
+function openAdmin() {
+  adminToken = getAdminToken();
+  document.getElementById('room').value = '01'; document.getElementById('team-search').value = '';
+  var saved = load('olpam_admin_view', null);
+  if (saved && saved.teams) renderAdmin(saved);
+  else document.getElementById('admin-body').innerHTML = '<div class="hint">불러오는 중…</div>';
+  show('view-admin');
+  loadAdmin();
+}
+function loadAdmin(done) {
+  api('adminData', { adminToken: adminToken }).then(function(res) {
+    if (!res.ok) { adminFailed(res); return; }
+    if (!adminBusy) { store('olpam_admin_view', res.data); renderAdmin(res.data); }
+    if (done) toast(done);
+  }).catch(function(){ toast(NET_ERR); });
+}
+function adminFailed(res) {
+  if (res.adminAuth) { adminLogout(true); document.getElementById('admin-err').textContent = res.error; }
+  else toast(res.error);
+}
+function adminLogout(again) {
+  setAdminToken(''); drop('olpam_admin_view'); adminD = null; store('olpam_last', 'team');
+  show(again === true ? 'view-admin-login' : 'view-home');
+}
 function adminLogin() {
   var btn = document.getElementById('admin-btn'), err = document.getElementById('admin-err');
-  adminPassword = document.getElementById('admin-pw').value;
   btn.disabled = true; btn.textContent = '들어가는 중…'; err.textContent = '';
   function done() { btn.disabled = false; btn.textContent = '들어가기'; }
-  api('adminLogin', { password: adminPassword }).then(function(res) {
+  api('adminLogin', { password: document.getElementById('admin-pw').value }).then(function(res) {
     done();
     if (!res.ok) { err.textContent = res.error; return; }
     document.getElementById('admin-pw').value = '';
     document.getElementById('room').value = '01'; document.getElementById('team-search').value = '';
+    setAdminToken(res.adminToken || ''); store('olpam_admin_view', res.data);
     renderAdmin(res.data); show('view-admin');
   }).catch(function(){ done(); err.textContent = NET_ERR; });
 }
 function adminRefresh() {
   toast('새로 불러오는 중…');
-  api('adminData', { password: adminPassword }).then(function(res) {
-    if (!res.ok) { toast(res.error); return; }
-    if (!adminBusy) renderAdmin(res.data);
-    toast('새로고침했어요.');
-  }).catch(function(){ toast(NET_ERR); });
+  loadAdmin('새로고침했어요.');
 }
 function renderAdmin(d) {
   adminD = d; d.leaving = d.leaving || [];
@@ -803,16 +994,41 @@ function renderAdmin(d) {
     }).join('') || '<div class="hint">없음</div>');
   document.getElementById('admin-body').innerHTML = html;
   renderTeams();
+  renderTelegram(d.telegram || {});
   html = '<h3 style="margin-top:0;">자동 탈퇴 내역</h3>' + (d.autoLeaveLog.map(function(e) {
       return '<div class="row"><span>' + esc(e.nickname) + (e.event === '그만하기탈퇴' ? ' (그만하기)' : '') + ' · ' + esc(e.team) + '</span><span>' +
         esc(String(e.at).slice(0, 10)) + '</span></div>';
     }).join('') || '<div class="hint">없음</div>');
   html += '<h3>최근 기록</h3>' + d.events.slice(0, 50).map(function(e) {
-    return '<div class="row"><span>' + esc(e.event) + ' · ' + esc(e.nickname) + '</span><span>' +
+    return '<div class="row"><span>' + esc(e.event) + ' · ' + esc(e.nickname) +
+      (/^(미방문알림|입장막힘)$/.test(e.event) ? '<br><small>' + esc(e.detail) + '</small>' : '') + '</span><span>' +
       esc(String(e.at).slice(0, 10)) + '</span></div>';
   }).join('');
   document.getElementById('admin-logs').innerHTML = html;
 }
+
+/* ---- 텔레그램 연결 ---- */
+var lastTg = '';
+function renderTelegram(t) {
+  var html = t.on
+    ? '<div class="hint" style="margin-bottom:6px;"><b style="color:#137033;">✓ 연결됨</b> · ' + esc(t.name) + ' (@' + esc(t.bot) + ')</div>' +
+      (t.error ? '<div class="err">' + esc(t.error) + '</div>' : '') +
+      '<div class="pair"><button class="soft-lilac" onclick="tgTest()">시험 알림 보내기</button><button class="soft-gray" onclick="tgOff()">연결 끊기</button></div>'
+    : '<input id="tg-token" type="text" placeholder="봇 토큰 붙여넣기" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">' +
+      '<div class="err" id="tg-err"></div><button class="green" id="tg-btn" onclick="tgConnect()">연결하기</button>';
+  if (html !== lastTg) { document.getElementById('tg-box').innerHTML = html; lastTg = html; } // 입력 중인 토큰이 지워지지 않게
+}
+function tgConnect() {
+  var btn = document.getElementById('tg-btn'), err = document.getElementById('tg-err');
+  btn.disabled = true; btn.textContent = '연결하는 중…'; err.textContent = '';
+  api('adminSetTelegram', { adminToken: adminToken, botToken: document.getElementById('tg-token').value.trim() }).then(function(res) {
+    btn.disabled = false; btn.textContent = '연결하기';
+    if (!res.ok) { if (res.adminAuth) adminFailed(res); else err.textContent = res.error; return; }
+    renderAdmin(res.data); toast('연결했어요. 텔레그램을 확인해 주세요.');
+  }).catch(function(){ btn.disabled = false; btn.textContent = '연결하기'; err.textContent = NET_ERR; });
+}
+function tgTest() { toast('보내는 중…'); adminCall('adminTestTelegram', {}, '시험 알림을 보냈어요.'); }
+function tgOff() { if (confirm('텔레그램 알림을 끊을까요?')) adminCall('adminOffTelegram', {}, '연결을 끊었어요.', function(d){ d.telegram = {}; }); }
 
 /* ---- 방별 팀 보기 ---- */
 var ROOMS = ['01', '02', 'A', 'V', 'K', 'S', 'C'];
@@ -859,15 +1075,16 @@ function renderTeams() {
 }
 /** 화면을 먼저 바꾸고(change) 서버에는 뒤에서 저장. 실패하면 되돌림 */
 function adminCall(action, extra, okMsg, change) {
-  var data = { password: adminPassword };
+  var data = { adminToken: adminToken };
   for (var k in extra) data[k] = extra[k];
   if (change && adminD) { change(adminD); renderAdmin(adminD); }
   adminBusy++;
-  function failed(msg) { adminBusy--; alert(msg); adminRefresh(); }
+  function failed(msg) { adminBusy--; alert(msg); loadAdmin(); }
   api(action, data, true).then(function(res) {
+    if (res.adminAuth) { adminBusy--; adminFailed(res); return; }
     if (!res.ok) { failed(res.error); return; }
     adminBusy--;
-    if (res.data && !adminBusy) renderAdmin(res.data); // 연달아 누르면 마지막 결과만 반영
+    if (res.data && !adminBusy) { store('olpam_admin_view', res.data); renderAdmin(res.data); } // 연달아 누르면 마지막 결과만 반영
     if (okMsg) toast(okMsg);
   }).catch(function(){ failed(NET_ERR); });
 }
@@ -918,9 +1135,10 @@ document.getElementById('reset-hour').innerHTML = Array.apply(null, Array(24)).m
 }).join('');
 function adminChangePw() {
   var pw = document.getElementById('new-admin-pw').value;
-  api('adminChangePassword', { password: adminPassword, newPassword: pw }).then(function(res) {
+  api('adminChangePassword', { adminToken: adminToken, newPassword: pw }).then(function(res) {
+    if (res.adminAuth) { adminFailed(res); return; }
     if (!res.ok) { alert(res.error); return; }
-    adminPassword = pw; document.getElementById('new-admin-pw').value = ''; toast('비밀번호를 바꿨어요.');
+    setAdminToken(res.adminToken); document.getElementById('new-admin-pw').value = ''; toast('비밀번호를 바꿨어요.');
   }).catch(function(){ alert(NET_ERR); });
 }
 
@@ -995,7 +1213,7 @@ window.addEventListener('appinstalled', function() {
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});
 
 updateInstallUi();
-autoLogin();
+start();
 </script>
 </body>
 </html>
