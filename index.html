@@ -192,7 +192,7 @@
       <div id="no-result" class="hint hidden">검색 결과 없음</div>
     </div>
     <div class="hint" style="font-weight:800;font-size:15px;margin:4px 0 2px;">아직 팀이 없나요?</div>
-    <button class="orange" onclick="show('view-register')">🌾 처음 신청하기</button>
+    <button class="orange" onclick="fillCode('reg-entry');show('view-register')">🌾 처음 신청하기</button>
     <button class="yellow" onclick="location.href='https://open.kakao.com/o/shFPLtBf'">💬 방장문의</button>
     <div class="admin-link"><a href="#" onclick="show('view-admin-login');return false;">Gapja2027</a></div>
   </section>
@@ -486,6 +486,14 @@ function syncSelected() {
   if (changed) setPinView();
 }
 
+/* ---- 링크에 들어 있는 입장 코드 (#code=...) ---- */
+(function() {
+  var m = location.hash.match(/code=([^&]+)/);
+  if (!m) return;
+  try { store('olpam_code', decodeURIComponent(m[1])); } catch (e) {}
+  history.replaceState(null, '', location.pathname + location.search); // 주소에는 남기지 않음
+})();
+
 /* ---- 로그인 ---- */
 function pickPerson(id) {
   selected = people.filter(function(p){ return p.id === id; })[0];
@@ -496,10 +504,16 @@ function pickPerson(id) {
   show('view-pin');
   if (Date.now() - peopleAt > 5000) loadPeople();
 }
+/** 링크로 받은 입장 코드가 있으면 빈칸에 채움 */
+function fillCode(id) {
+  var el = document.getElementById(id);
+  if (!el.value) el.value = load('olpam_code', '');
+}
 function setPinView() {
   var isNew = !selected.pinSet;
   document.getElementById('pin-title').textContent = selected.nickname + ' 님, ' + (isNew ? '본인 비밀번호 만들기' : '비밀번호 입력');
   document.getElementById('entry-code').classList.toggle('hidden', !isNew);
+  fillCode('entry-code');
   document.getElementById('entry-label').classList.toggle('hidden', !isNew);
   document.getElementById('pin-label').textContent = isNew ? '새로 만들 비밀번호 숫자 4자리' : '비밀번호 숫자 4자리';
   document.getElementById('pin-hint').textContent = isNew
@@ -523,6 +537,7 @@ function submitPin() {
         if (/^(이미 비밀번호가|먼저 비밀번호를)/.test(res.error)) {
           selected.pinSet = !selected.pinSet; pickPerson(selected.id); loadPeople();
         }
+        if (/^입장 코드가/.test(res.error)) drop('olpam_code');
         err.textContent = res.error; return;
       }
       selected.pinSet = true; store('olpam_people', people);

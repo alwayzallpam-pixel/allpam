@@ -7,6 +7,7 @@
  *       발급된 웹앱 URL을 index.html 의 CONFIG.API_URL 에 입력
  * 최초 1회: setup() 실행 (탭/헤더 생성 + 시트에 이미 있는 팀원 행 활성화)
  * 자동 탈퇴: installTrigger() 실행 (10분마다 autoLeaveCheck)
+ * 관리용 탭: setupAdminSheet() 실행 (사용자비번 / 입장오류 / 방장설정 탭 생성, 다시 실행해도 안전)
  * 초기 데이터는 코드에 없음. '팀원기록' 탭의 팀/닉네임/비료링크 행을 읽어 활성화한다.
  */
 
@@ -24,14 +25,22 @@ var ALLOWED_HOSTS = ['alwayzshop.page.link', 'go-alwayz.ilevit.com', 'link.prod.
 // 팀원기록 컬럼 (1-based)
 var M = { TEAM:1, NICK:2, LINK:3, PIN_SET:4, PIN_DATE:5, STATUS:6, NOTE:7,
           ID:8, PIN_HASH:9, SALT:10, LAST_CHECK:11, JOINED:12, LEAVE_COUNT:13,
-          TEAM_CHANGED:14, SCORE:15, LAST_ACTIVE:16, GRACE_UNTIL:17, LEAVE_REQ:18 };
+          TEAM_CHANGED:14, SCORE:15, LAST_ACTIVE:16, GRACE_UNTIL:17, LEAVE_REQ:18,
+          CODE_FAIL:19, PIN_FAIL:20, LAST_FAIL:21, FAIL_KIND:22 };
 var MEMBER_HEADERS = ['팀','닉네임','비료링크','비밀번호등록','비밀번호첫등록일','상태','비고',
-  '회원ID','핀해시','솔트','마지막체크','가입일','탈퇴횟수','팀변경팝업','활동점수','마지막접속','유예종료','그만하기요청'];
+  '회원ID','핀해시','솔트','마지막체크','가입일','탈퇴횟수','팀변경팝업','활동점수','마지막접속','유예종료','그만하기요청',
+  '입장코드틀림','비밀번호틀림','마지막오류','틀린것'];
 var WAIT_HEADERS = ['신청일시','닉네임','비료링크','상태','비고','회원ID','핀해시','솔트','탈퇴횟수'];
 var EVENT_HEADERS = ['일시','닉네임','팀','이벤트','내용'];
 var CHECK_HEADERS = ['날짜','누른회원ID','대상회원ID','일시'];
 var SESSION_HEADERS = ['토큰해시','회원ID','만료일'];
 var SETTING_HEADERS = ['키','값'];
+var MAX_FAIL = 10; // 입장 코드·비밀번호를 이만큼 틀리면 10분 잠금
+var SITE_URL = 'https://alwayzallpam-pixel.github.io/allpam/';
+// 방장이 직접 보고 고치는 탭
+var PIN_TAB = '사용자비번', ERROR_TAB = '입장오류', ADMIN_TAB = '방장설정';
+var P = { ROOM:1, NICK:2, PIN_SET:3, CODE_FAIL:4, PIN_FAIL:5, LAST_FAIL:6, FAIL_KIND:7, NEW_PIN:8, RESULT:9, TEAM:10, ID:11, ROW:12 };
+var PIN_TAB_HEADERS = ['방','닉네임','등록','입장코드 틀림','비밀번호 틀림','마지막 오류','틀린 것','새 비밀번호 ✏️','처리 결과','팀','회원ID','행'];
 
 /* ================= 진입점 ================= */
 
@@ -85,11 +94,14 @@ var ACTIONS = {
     if (!m || m.status !== '활동중') return err_('팀원을 찾을 수 없어요.');
     if (m.pinHash) {
       // 등록은 됐는데 응답을 못 받아 다시 누른 경우: 같은 비밀번호면 그대로 들어가기
-      if (!locked_('pin_' + m.id) && verifyPin_(m, req.pin)) return loginResult_(m);
+      if (!locked_('pin_' + m.id, MAX_FAIL) && verifyPin_(m, req.pin)) return loginResult_(m);
       return err_('이미 비밀번호가 있어요. 비밀번호를 입력해 주세요.');
     }
-    if (locked_('code_' + m.id, 10)) return err_('시도가 많아 잠시 잠겼어요. 10분 뒤 다시 해주세요.');
-    if (!checkEntryCode_(req.entryCode)) { fail_('code_' + m.id); return err_(CODE_ERR); }
+    if (locked_('code_' + m.id, MAX_FAIL)) return err_('시도가 많아 잠시 잠겼어요. 10분 뒤 다시 해주세요.');
+    if (!checkEntryCode_(req.entryCode)) {
+      fail_('code_' + m.id); recordFail_(m, '입장 코드');
+      return err_(CODE_ERR);
+    }
     if (!validPin_(req.pin)) return err_('비밀번호는 숫자 4자리예요.');
     clearFail_('code_' + m.id);
     m.graceUntil = new Date(Date.now() + SEED_GRACE_DAYS * 86400000).toISOString(); // 유예는 비밀번호를 만든 때부터
@@ -101,8 +113,11 @@ var ACTIONS = {
     var m = findMember_(req.memberId);
     if (!m || m.status !== '활동중') return err_('팀원을 찾을 수 없어요.');
     if (!m.pinHash) return err_('먼저 비밀번호를 만들어 주세요.');
-    if (locked_('pin_' + m.id)) return err_('시도가 많아 잠시 잠겼어요. 10분 뒤 다시 해주세요.');
-    if (!verifyPin_(m, req.pin)) { fail_('pin_' + m.id); return err_('비밀번호가 맞지 않아요.'); }
+    if (locked_('pin_' + m.id, MAX_FAIL)) return err_('시도가 많아 잠시 잠겼어요. 10분 뒤 다시 해주세요.');
+    if (!verifyPin_(m, req.pin)) {
+      var n = fail_('pin_' + m.id); recordFail_(m, '비밀번호');
+      return err_('비밀번호가 맞지 않아요. (' + n + '/' + MAX_FAIL + ')');
+    }
     clearFail_('pin_' + m.id);
     return loginResult_(m);
   },
@@ -228,6 +243,8 @@ var ACTIONS = {
     deleteSessions_(m.id);
     clearFail_('pin_' + m.id);
     clearFail_('code_' + m.id);
+    clearFailRecord_(m);
+    clearPinTab_(m.id);
     logEvent_(m.nickname, m.team, '비밀번호초기화', '방장');
     return { ok:true, data:adminData_() };
   },
@@ -258,6 +275,7 @@ var ACTIONS = {
     setSetting_('entrySalt', salt);
     setSetting_('entryHash', hash_(salt, code));
     setSetting_('entryNorm', hash_(salt, normCode_(code)));
+    showInAdminTab_(2, code);
     logEvent_('방장', '', '입장코드설정', '');
     return { ok:true, data:adminData_() };
   },
@@ -266,6 +284,7 @@ var ACTIONS = {
     var h = String(req.hour == null ? '' : req.hour).trim();
     if (!/^\d{1,2}$/.test(h) || Number(h) > 23) return err_('0시부터 23시 사이로 골라 주세요.');
     setSetting_('resetHour', String(Number(h)));
+    showInAdminTab_(3, Number(h));
     logEvent_('방장', '', '초기화시간설정', Number(h) + '시');
     return { ok:true, data:adminData_() };
   },
@@ -332,7 +351,7 @@ function installTrigger() {
 function autoLeaveCheck() {
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
-  try { resetCache_(); autoLeave_(); }
+  try { resetCache_(); autoLeave_(); syncPinTab_(); }
   finally { SpreadsheetApp.flush(); if (_c.peopleDirty) cacheDel_('people'); lock.releaseLock(); }
 }
 
@@ -555,6 +574,7 @@ function loginResult_(m) {
   m.score = (m.score || 0) + 1;
   m.lastActive = nowIso_();
   saveMember_(m, ['SCORE', 'LAST_ACTIVE']);
+  clearFailRecord_(m);
   var token = Utilities.getUuid() + Utilities.getUuid();
   var exp = new Date(Date.now() + TOKEN_DAYS * 86400000).toISOString();
   sheet_('_세션', SESSION_HEADERS).appendRow([hash_('token', token), m.id, exp]);
@@ -587,8 +607,209 @@ function deleteSessions_(memberId) {
 }
 /* 시도 제한: 정해진 횟수(기본 5회)를 넘으면 마지막 실패부터 10분 잠금 */
 function locked_(key, max) { return (Number(cacheGet_('f_' + key)) || 0) >= (max || 5); }
-function fail_(key) { cachePut_('f_' + key, String((Number(cacheGet_('f_' + key)) || 0) + 1), 600); }
+function fail_(key) {
+  var n = (Number(cacheGet_('f_' + key)) || 0) + 1;
+  cachePut_('f_' + key, String(n), 600);
+  return n;
+}
 function clearFail_(key) { cacheDel_('f_' + key); }
+/** 누가 무엇을 틀렸는지 시트에 남김. 입장에 성공하면 횟수를 지움 */
+function recordFail_(m, kind) {
+  var code = kind === '입장 코드';
+  if (code) m.codeFail++; else m.pinFail++;
+  m.lastFail = kstNow_(); m.failKind = kind;
+  saveMember_(m, [code ? 'CODE_FAIL' : 'PIN_FAIL', 'LAST_FAIL', 'FAIL_KIND']);
+}
+function clearFailRecord_(m) {
+  if (!m.codeFail && !m.pinFail) return;
+  m.codeFail = 0; m.pinFail = 0;
+  saveMember_(m, ['CODE_FAIL', 'PIN_FAIL']);
+}
+function kstNow_() { return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss'); }
+
+/* ================= 시트에서 직접 관리 ================= */
+
+/** 관리용 탭 만들기 (편집기에서 1회 실행, 다시 실행해도 안전) */
+function setupAdminSheet() {
+  resetCache_();
+  _c.checkHeaders = true;
+  sheet_('팀원기록', MEMBER_HEADERS);
+  _c.checkHeaders = false;
+  var ss = ss_();
+
+  var a = ss.getSheetByName(ADMIN_TAB) || ss.insertSheet(ADMIN_TAB, 0);
+  a.getRange('A1:C1').setValues([['항목', '값 ✏️', '설명']]);
+  a.getRange('A2:A4').setValues([['입장 코드'], ['하루 초기화 시간'], ['입장 코드가 들어간 링크']]);
+  a.getRange('C2:C4').setValues([['바꾸면 바로 적용됩니다. 비어 있으면 지금 코드를 그대로 씁니다.'],
+    ['0~23 숫자 (새벽 4시 = 4)'], ['누르면 입장 코드가 자동으로 채워집니다. 우리 방에만 올려 주세요.']]);
+  a.getRange('B2').setNumberFormat('@');
+  a.getRange('B3').setNumberFormat('0').setValue(resetHour_());
+  a.getRange('B4').setFormula('=IF(B2="","(입장 코드를 넣으면 나와요)","' + SITE_URL + '#code="&ENCODEURL(B2))');
+  a.getRange('B2:B3').setBackground('#fff6cc');
+  a.setColumnWidth(1, 170); a.setColumnWidth(2, 330); a.setColumnWidth(3, 420);
+  headerStyle_(a, 3);
+
+  var firstTime = !ss.getSheetByName(PIN_TAB);
+  var p = ss.getSheetByName(PIN_TAB) || ss.insertSheet(PIN_TAB, 1);
+  p.getRange(1, 1, 1, PIN_TAB_HEADERS.length).setValues([PIN_TAB_HEADERS]);
+  p.getRange(2, P.NEW_PIN, p.getMaxRows() - 1, 1).setNumberFormat('@').setBackground('#fff6cc').setHorizontalAlignment('center');
+  p.getRange(2, P.LAST_FAIL, p.getMaxRows() - 1, 1).setNumberFormat('mm-dd hh:mm');
+  [60, 120, 70, 100, 100, 100, 90, 120, 190, 330].forEach(function(w, i){ p.setColumnWidth(i + 1, w); });
+  p.getRange(1, P.NEW_PIN).setNote('숫자 4자리를 넣으면 그 사람 비밀번호가 바로 바뀝니다.\n"초기화"라고 넣으면 본인이 새로 만들 수 있습니다.');
+  p.hideColumns(P.ID, 2);
+  p.setFrozenColumns(P.NICK);
+  headerStyle_(p, PIN_TAB_HEADERS.length);
+  var area = p.getRange('D2:E');
+  p.setConditionalFormatRules([
+    SpreadsheetApp.newConditionalFormatRule().whenNumberGreaterThan(0).setBackground('#fde0dc').setBold(true).setRanges([area]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('미등록').setFontColor('#b06000').setRanges([p.getRange('C2:C')]).build()
+  ]);
+
+  var x = ss.getSheetByName(ERROR_TAB) || ss.insertSheet(ERROR_TAB, 2);
+  x.getRange('A1:G1').setValues([['닉네임', '틀린 것', '입장코드 틀림', '비밀번호 틀림', '마지막 오류', '등록', '팀']]);
+  x.getRange('A2').setFormula('=IFERROR(SORT(FILTER({팀원기록!B2:B,팀원기록!V2:V,팀원기록!S2:S,팀원기록!T2:T,팀원기록!U2:U,팀원기록!D2:D,팀원기록!A2:A},' +
+    '팀원기록!F2:F="활동중",팀원기록!S2:S+팀원기록!T2:T>0),5,FALSE),"지금 막힌 사람이 없어요")');
+  x.getRange('E2:E').setNumberFormat('mm-dd hh:mm');
+  [130, 100, 110, 110, 110, 80, 380].forEach(function(w, i){ x.setColumnWidth(i + 1, w); });
+  headerStyle_(x, 7);
+
+  // 예전 방식으로 남아 있던 실패 횟수 옮기기
+  if (firstTime) activeMembers_().forEach(function(m) {
+    var n = Number(getSetting_('fail_pin_' + m.id)) || 0;
+    if (!n || m.pinHash || m.codeFail) return;
+    m.codeFail = n; m.failKind = '입장 코드'; m.lastFail = '';
+    saveMember_(m, ['CODE_FAIL', 'FAIL_KIND']);
+  });
+  syncPinTab_();
+  Logger.log('관리용 탭 준비 완료');
+}
+function headerStyle_(sh, n) {
+  sh.setFrozenRows(1);
+  sh.getRange(1, 1, 1, n).setFontWeight('bold').setBackground('#0b5d2a').setFontColor('#ffffff').setHorizontalAlignment('center');
+}
+
+/** '사용자비번' 탭의 명단을 현재 팀원과 맞춤 (새 팀원 추가, 빠진 팀원 정리) */
+function syncPinTab_() {
+  var sh = ss_().getSheetByName(PIN_TAB);
+  if (!sh) return;
+  var active = {}, have = {};
+  activeMembers_().forEach(function(m){ active[m.id] = m; });
+  var rows = sh.getDataRange().getValues();
+  for (var i = rows.length - 1; i >= 1; i--) {
+    var id = String(rows[i][P.ID - 1] || '');
+    if (!active[id] || have[id]) { sh.deleteRow(i + 1); continue; }
+    have[id] = true;
+    if (rows[i][P.ROOM - 1] !== roomOf_(active[id].team)) sh.getRange(i + 1, P.ROOM).setValue(roomOf_(active[id].team));
+  }
+  var add = activeMembers_().filter(function(m){ return !have[m.id]; });
+  if (!add.length) return;
+  var at = sh.getLastRow() + 1;
+  if (at + add.length > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), at + add.length - sh.getMaxRows());
+  sh.getRange(at, 1, add.length, P.ROW).setValues(add.map(function(m, i){ return pinTabRow_(m.id, roomOf_(m.team), at + i); }));
+}
+/** 회원ID만 고정하고 나머지는 '팀원기록'을 그대로 비춰 줌 */
+function pinTabRow_(id, room, r) {
+  var look = function(col){ return '=IFERROR(INDEX(팀원기록!' + col + ':' + col + ',$L' + r + ')&"")'; };
+  var num = function(col){ return '=IFERROR(IF(INDEX(팀원기록!' + col + ':' + col + ',$L' + r + ')>0,INDEX(팀원기록!' + col + ':' + col + ',$L' + r + '),""),"")'; };
+  return [room, look('B'), look('D'), num('S'), num('T'), num('U'), look('V'), '', '', look('A'), id, '=MATCH($K' + r + ',팀원기록!H:H,0)'];
+}
+function clearPinTab_(id) {
+  try {
+    var sh = ss_().getSheetByName(PIN_TAB);
+    if (!sh) return;
+    var rows = sh.getDataRange().getValues();
+    for (var i = 1; i < rows.length; i++) if (String(rows[i][P.ID - 1]) === id) {
+      sh.getRange(i + 1, P.NEW_PIN, 1, 2).setValues([['', '초기화됨 ' + kstNow_().slice(5, 16)]]);
+      return;
+    }
+  } catch (e) {}
+}
+function showInAdminTab_(row, value) {
+  try { var sh = ss_().getSheetByName(ADMIN_TAB); if (sh) sh.getRange(row, 2).setValue(value); } catch (e) {}
+}
+
+/** 시트에서 칸을 고치면 자동 실행 */
+function onEdit(e) {
+  if (!e || !e.range) return;
+  _c = { ss:e.source };
+  var sh = e.range.getSheet(), name = sh.getName();
+  if (name === '팀원기록') { cacheDel_('people'); return; }
+  if (name !== PIN_TAB && name !== ADMIN_TAB) return;
+  var lock = LockService.getScriptLock(), got = lock.tryLock(15000);
+  try {
+    if (name === ADMIN_TAB) editAdminTab_(sh, e.range); else editPinTab_(sh, e.range);
+  } finally {
+    SpreadsheetApp.flush();
+    if (_c.peopleDirty) cacheDel_('people');
+    if (got) lock.releaseLock();
+  }
+}
+function editPinTab_(sh, range) {
+  var from = Math.max(2, range.getRow()), to = Math.min(range.getLastRow(), sh.getLastRow());
+  for (var r = from; r <= to; r++) {
+    var row = sh.getRange(r, 1, 1, P.ROW).getValues()[0], id = String(row[P.ID - 1] || '');
+    var m = id && findMember_(id);
+    if (!m || m.status !== '활동중') continue;
+    if (range.getColumn() > P.NEW_PIN || range.getLastColumn() < P.NEW_PIN) { // 다른 칸을 잘못 고치면 원래대로
+      var back = pinTabRow_(id, roomOf_(m.team), r);
+      back[P.NEW_PIN - 1] = row[P.NEW_PIN - 1]; back[P.RESULT - 1] = '노란 칸만 고칠 수 있어요';
+      sh.getRange(r, 1, 1, P.ROW).setValues([back]);
+      continue;
+    }
+    var text = String(row[P.NEW_PIN - 1] == null ? '' : row[P.NEW_PIN - 1]).normalize('NFKC').trim(), at = kstNow_().slice(5, 16);
+    if (!text) sh.getRange(r, P.RESULT).setValue('');
+    else if (text === '초기화') {
+      changePin_(m, '');
+      sh.getRange(r, P.NEW_PIN, 1, 2).setValues([['', '초기화됨 ' + at]]);
+    } else if (validPin_(text)) {
+      changePin_(m, text);
+      sh.getRange(r, P.RESULT).setValue('적용됨 ' + at);
+    } else sh.getRange(r, P.RESULT).setValue('숫자 4자리 또는 초기화');
+  }
+}
+/** 방장이 비밀번호를 정해 주거나(4자리) 비움(''). 이전 로그인은 모두 풀림 */
+function changePin_(m, pin) {
+  m.salt = pin ? Utilities.getUuid() : '';
+  m.pinHash = pin ? hash_(m.salt, pin) : '';
+  m.pinSet = pin ? '등록' : '미등록';
+  m.pinDate = pin ? nowIso_() : '';
+  if (pin) m.graceUntil = new Date(Date.now() + SEED_GRACE_DAYS * 86400000).toISOString();
+  saveMember_(m, ['PIN_HASH', 'SALT', 'PIN_SET', 'PIN_DATE', 'GRACE_UNTIL']);
+  clearFail_('pin_' + m.id); clearFail_('code_' + m.id);
+  clearFailRecord_(m);
+  deleteSessions_(m.id);
+  logEvent_(m.nickname, m.team, pin ? '비밀번호지정' : '비밀번호초기화', '방장(시트)');
+}
+function editAdminTab_(sh, range) {
+  var has = function(r){ return range.getColumn() <= 2 && range.getLastColumn() >= 2 && range.getRow() <= r && range.getLastRow() >= r; };
+  var at = kstNow_().slice(5, 16);
+  if (has(2)) {
+    var code = String(sh.getRange(2, 2).getValue() || '').trim();
+    if (code) {
+      var salt = Utilities.getUuid();
+      setSetting_('entrySalt', salt);
+      setSetting_('entryHash', hash_(salt, code));
+      setSetting_('entryNorm', hash_(salt, normCode_(code)));
+      logEvent_('방장', '', '입장코드설정', '시트');
+    }
+    sh.getRange(2, 3).setValue(code ? '적용됨 ' + at : '비어 있으면 지금 코드를 그대로 씁니다.');
+  }
+  if (has(3)) {
+    var h = String(sh.getRange(3, 2).getValue()).trim(), ok = /^\d{1,2}$/.test(h) && Number(h) <= 23;
+    if (ok) { setSetting_('resetHour', String(Number(h))); logEvent_('방장', '', '초기화시간설정', Number(h) + '시 (시트)'); }
+    sh.getRange(3, 3).setValue(ok ? '적용됨 ' + at : '0~23 숫자로 넣어 주세요.');
+  }
+}
+/** 팀 이름에서 방 찾기 (index.html의 roomOf와 같은 규칙) */
+var ROOM_FIX = [['올팜 07팀(소다', '01'], ['올팜 02팀(올팜칭구', '02'], ['올팜 03팀(Yemin', 'C']];
+function roomOf_(team) {
+  for (var i = 0; i < ROOM_FIX.length; i++) if (team.indexOf(ROOM_FIX[i][0]) === 0) return ROOM_FIX[i][1] + (i < 2 ? '번방' : '방');
+  var out = team.replace(/\([^)]*\)/g, ' ( ').replace(/올팜/g, ' ');
+  var m = out.match(/0?([12])\s*번방/) || out.match(/\(\s*0([12])\s*\+/);
+  if (m) return '0' + m[1] + '번방';
+  m = out.match(/(?:^|[^A-Za-z])([AVKSC])(?![A-Za-z])/i);
+  return m ? m[1].toUpperCase() + '방' : '기타';
+}
 
 /* ================= 링크 검증 ================= */
 
@@ -664,7 +885,8 @@ function members_() {
           pinHash:String(r[8] || ''), salt:String(r[9] || ''), lastCheck:toIso_(r[10]),
           joined:toIso_(r[11]), leaveCount:Number(r[12]) || 0,
           teamChanged:String(r[13] || ''), score:Number(r[14]) || 0,
-          lastActive:toIso_(r[15]), graceUntil:toIso_(r[16]), leaveReq:String(r[17] || '')
+          lastActive:toIso_(r[15]), graceUntil:toIso_(r[16]), leaveReq:String(r[17] || ''),
+          codeFail:Number(r[18]) || 0, pinFail:Number(r[19]) || 0, lastFail:r[20] || '', failKind:String(r[21] || '')
         };
       })
       .filter(function(m){ return m.nickname; });
@@ -674,7 +896,8 @@ function members_() {
 function memberRow_(m) {
   return [m.team, m.nickname, m.link, m.pinSet, m.pinDate, m.status, m.note, m.id,
     m.pinHash, m.salt, m.lastCheck, m.joined, m.leaveCount, m.teamChanged,
-    m.score, m.lastActive, m.graceUntil, m.leaveReq];
+    m.score, m.lastActive, m.graceUntil, m.leaveReq,
+    m.codeFail || '', m.pinFail || '', m.lastFail || '', m.failKind || ''];
 }
 /** 바뀐 칸만 저장 (동시에 저장해도 서로의 기록을 덮어쓰지 않게) */
 function saveMember_(m, cols) {
