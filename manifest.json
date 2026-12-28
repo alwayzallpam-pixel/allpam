@@ -1,0 +1,18 @@
+{
+  "id": "/allpam/",
+  "name": "갑자 올팜",
+  "short_name": "갑자 올팜",
+  "description": "갑자 올팜입니다. 오랫동안 함께한 올팜 더 편하게 업그레이드했어요. 잘 적용해 보세요. 감사합니다.",
+  "lang": "ko",
+  "start_url": "/allpam/",
+  "scope": "/allpam/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#8fd4fa",
+  "theme_color": "#4db3f5",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -3,7 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>올팜팀자동매칭</title>
+<title>갑자 올팜</title>
+<meta name="description" content="갑자 올팜입니다. 오랫동안 함께한 올팜 더 편하게 업그레이드했어요. 잘 적용해 보세요. 감사합니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="갑자 올팜">
+<meta property="og:title" content="갑자 올팜">
+<meta property="og:description" content="갑자 올팜입니다. 오랫동안 함께한 올팜 더 편하게 업그레이드했어요. 잘 적용해 보세요. 감사합니다.">
+<meta property="og:url" content="https://alwayzallpam-pixel.github.io/allpam/">
+<meta property="og:image" content="https://alwayzallpam-pixel.github.io/allpam/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#4db3f5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="갑자 올팜">
 <style>
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:-apple-system,'Malgun Gothic',sans-serif;
@@ -62,12 +81,28 @@
   .person > span:last-child { font-size:0; flex:0 0 auto; }
   .person > span:last-child::after { content:'▶'; font-size:17px; color:#2ea84a;
     text-shadow:0 1px 0 rgba(0,90,40,.2); }
-  .badge { font-size:12.5px; font-weight:800; padding:5px 10px; border-radius:999px; white-space:nowrap; }
-  .badge.done { background:#dff5df; color:#178a3c; border:1.5px solid #a9dfae; }
-  .badge.wait { background:#ffedd5; color:#c25e00; border:1.5px solid #ffd3a1; }
-  .badge.mine { background:#dbeafe; color:#1d4ed8; border:1.5px solid #b6d2fb; text-shadow:none; }
   .mate { border:2px solid #e0efda; border-radius:20px; padding:14px; margin:12px 0; background:#fcfffa;
     box-shadow:0 3px 10px rgba(0,70,35,.07); }
+  /* 팀원이 오늘 내 링크를 눌렀는지 (닉네임 옆 작은 버튼) */
+  .chip { width:auto; min-height:34px; margin:0; padding:0 13px; font-size:13.5px; font-weight:900;
+    flex:0 0 auto; white-space:nowrap; text-shadow:none; box-shadow:none; letter-spacing:-.2px; }
+  .chip:active { transform:none; box-shadow:none; opacity:.7; }
+  .chip.done { background:#dff5df; color:#137033; border:1.5px solid #8fd29a; }
+  .chip.wait { background:#f1f1ee; color:#66695f; border:1.5px solid #d3d5cc; }
+  /* 내가 오늘 눌렀는지 (비료 링크 버튼 안) */
+  .press { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;
+    min-height:58px; margin:9px 0 3px; padding:0 9px 0 20px; border-radius:999px; color:#fff;
+    font-size:18px; font-weight:900; letter-spacing:-.3px; text-decoration:none;
+    text-shadow:0 1px 2px rgba(0,0,0,.22); -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;
+    box-shadow:0 5px 0 rgba(0,0,0,.20),0 9px 16px rgba(0,60,30,.18),inset 0 2px 0 rgba(255,255,255,.45); }
+  .press:active { transform:translateY(4px);
+    box-shadow:0 1px 0 rgba(0,0,0,.20),0 3px 8px rgba(0,60,30,.16),inset 0 2px 0 rgba(255,255,255,.45); }
+  .press .state { flex:0 0 auto; padding:8px 14px; border-radius:999px; font-size:15px; font-weight:900;
+    background:#fff; color:#c25e00; text-shadow:none; white-space:nowrap; }
+  .press.pressed { background:#e3f3e1; color:#2b5a35; text-shadow:none;
+    box-shadow:inset 0 0 0 2px #9fd6a6; }
+  .press.pressed .state { background:#1f9a42; color:#fff; }
+  .mate .name > span { min-width:0; overflow-wrap:anywhere; }
   .mate .name { font-size:18px; font-weight:900; color:#173d1e; display:flex;
     justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px; }
   .err { color:#c62828; font-size:14px; font-weight:700; min-height:18px; text-align:center; }
@@ -76,7 +111,9 @@
   .admin-link { text-align:center; margin-top:64px; }
   .admin-link a { color:rgba(60,90,110,.42); font-size:12px; text-decoration:underline; }
   .modal-bg { position:fixed; inset:0; background:rgba(10,40,25,.45);
-    display:flex; align-items:center; justify-content:center; z-index:10; padding:20px; }
+    display:flex; align-items:center; justify-content:center; z-index:10; padding:20px;
+    transition:opacity .28s ease; }
+  .modal-bg.closing { opacity:0; }
   .modal { background:#fff; border:2px solid #d8eccd; border-radius:26px; padding:26px;
     max-width:360px; width:100%; text-align:center; box-shadow:0 14px 34px rgba(0,50,25,.3); }
   .admin h3 { margin:16px 0 6px; font-size:16px; }
@@ -101,6 +138,24 @@
   .back-link:active { transform:none; box-shadow:none; }
   .team-title { font-weight:900; font-size:20px; text-align:center; color:#173d1e; }
   .big-emoji { font-size:52px; text-align:center; line-height:1.2; }
+  .install-link { background:none; box-shadow:none; color:#2f6b3f; text-shadow:none; min-height:46px;
+    font-size:15px; font-weight:800; border:1.5px solid rgba(47,107,63,.35); }
+  .install-link:active { transform:none; box-shadow:none; }
+  .steps { text-align:left; margin:12px 0 6px; padding:0; list-style:none; }
+  .steps li { display:flex; gap:10px; align-items:center; padding:9px 0; font-size:16px; font-weight:700;
+    color:#173d1e; border-top:1px solid #e6f0e1; }
+  .steps li:first-child { border-top:0; }
+  .steps b { flex:0 0 26px; height:26px; line-height:26px; text-align:center; border-radius:50%;
+    background:#dff5df; color:#137033; font-size:14px; }
+  .app-icon { width:76px; height:76px; border-radius:18px; display:block; margin:0 auto 10px;
+    box-shadow:0 4px 12px rgba(0,70,35,.25); }
+  #toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:20; width:max-content; max-width:88vw;
+    background:rgba(18,48,27,.94); color:#fff; font-size:15px; font-weight:700; line-height:1.45;
+    padding:12px 18px; border-radius:16px; text-align:center; opacity:0; pointer-events:none;
+    transition:opacity .28s ease; }
+  #toast.on { opacity:1; }
+  select { width:100%; font-size:16px; font-weight:700; padding:0 16px; min-height:54px; margin:6px 0;
+    border:2px solid #cfe3c2; background:#f2f9ec; border-radius:18px; color:#1d3320; }
   .done-title { font-weight:900; font-size:19px; text-align:center; color:#173d1e; margin:8px 0; }
 </style>
 </head>
@@ -116,7 +171,7 @@
 
   <!-- 첫 화면 -->
   <section id="view-home">
-    <div class="banner">📱 홈 화면에 추가하면 바로 열려요</div>
+    <div class="banner" id="home-banner" onclick="openInstall()">📱 바탕화면에 설치하면 바로 열려요</div>
     <div class="card">
       <div class="card-title">🔍 내 닉네임 찾기</div>
       <input id="search" type="text" placeholder="닉네임 또는 초성 (예: ㄱㅈ)"
@@ -155,11 +210,12 @@
       <div id="team-name" class="team-title"></div>
       <div class="summary" id="team-summary"></div>
       <div id="leave-left" class="hint"></div>
-      <button class="yellow" onclick="window.open('https://go-alwayz.ilevit.com/AXi1/avrj8pt','_blank')">🎁 QR선물 받기</button>
+      <button class="yellow" onclick="window.open('https://alwayzshop.page.link/qXXmVsws8Fe9iNmu9','_blank')">🎁 QR선물 받기</button>
       <div id="mates"></div>
     </div>
     <button class="gray" id="leave-btn" onclick="requestLeave()">이제 그만하기</button>
     <button class="gray" onclick="logout()">다른 사람으로 바꾸기</button>
+    <button class="install-link hidden" id="install-btn" onclick="openInstall()">📱 바탕화면 설치하기</button>
   </section>
 
   <!-- 신청 -->
@@ -172,6 +228,8 @@
       <input id="reg-link" type="url" placeholder="비료 링크 붙여넣기" autocomplete="off" autocapitalize="off">
       <label class="field" for="reg-pin">비밀번호 숫자 4자리</label>
       <input id="reg-pin" type="password" inputmode="numeric" maxlength="4" placeholder="····">
+      <label class="field" for="reg-entry">📢 방장 공지 입장 코드</label>
+      <input id="reg-entry" type="text" placeholder="카카오톡방 공지에 있는 코드" autocomplete="off" autocapitalize="off">
       <div class="err" id="reg-err"></div>
       <button class="orange" id="reg-btn" onclick="submitRegister()">신청하기</button>
       <button class="back-link" onclick="show('view-home')">뒤로</button>
@@ -195,7 +253,7 @@
       <div class="card-title" style="text-align:center;">방장 화면</div>
       <input id="admin-pw" type="password" placeholder="방장 비밀번호">
       <div class="err" id="admin-err"></div>
-      <button class="green" onclick="adminLogin()">들어가기</button>
+      <button class="green" id="admin-btn" onclick="adminLogin()">들어가기</button>
       <button class="back-link" onclick="show('view-home')">뒤로</button>
     </div>
   </section>
@@ -207,6 +265,9 @@
       <h3>입장 코드 설정</h3>
       <input id="new-entry" type="text" placeholder="새 입장 코드" autocomplete="off">
       <button class="green" onclick="adminSetEntry()">입장 코드 저장</button>
+      <h3>하루 초기화 시간</h3>
+      <select id="reset-hour" aria-label="하루 초기화 시간"></select>
+      <button class="green" onclick="adminSetResetHour()">초기화 시간 저장</button>
       <h3>방장 비밀번호 변경</h3>
       <input id="new-admin-pw" type="password" placeholder="새 비밀번호">
       <button class="orange" onclick="adminChangePw()">비밀번호 변경</button>
@@ -226,6 +287,18 @@
   </div>
 </div>
 
+<!-- 바탕화면 설치 팝업 -->
+<div id="install-modal" class="modal-bg hidden">
+  <div class="modal">
+    <img class="app-icon" src="icon-192.png" alt="">
+    <div class="done-title">바탕화면에 설치할까요?</div>
+    <div id="install-body"></div>
+    <button class="green" id="install-ok" onclick="doInstall()">설치하기</button>
+    <button class="back-link" id="install-later" onclick="closeModal('install-modal')">나중에</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
 <script>
 var CONFIG = {
   // Apps Script 웹앱 배포 URL을 여기에 입력하세요
@@ -233,12 +306,33 @@ var CONFIG = {
 };
 
 var people = [], selected = null, adminPassword = '';
+var mateLinks = {}, adminNames = {}; // 버튼에는 회원ID만 넣고 링크·닉네임은 여기서 찾음
+var LINK_RE = /^https:\/\/(alwayzshop\.page\.link|go-alwayz\.ilevit\.com|link\.prod\.ilevit\.com)\/[A-Za-z0-9\-._~%\/?=&+#:]+$/i;
+var LINK_ERR = '올팜 비료 링크가 아니에요. 링크를 다시 확인하고, 계속 안 되면 방장에게 문의해 주세요.';
+var NET_ERR = '연결이 안 돼요. 잠시 후 다시 해주세요.';
 
-function api(action, data) {
+/* ---- 휴대폰에 저장 (막혀 있어도 멈추지 않게) ---- */
+var mem = {};
+function load(key, def) {
+  try { var v = localStorage.getItem(key); return v == null ? (key in mem ? mem[key] : def) : JSON.parse(v); }
+  catch (e) { return key in mem ? mem[key] : def; }
+}
+function store(key, val) {
+  mem[key] = val;
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+function drop(key) { delete mem[key]; try { localStorage.removeItem(key); } catch (e) {} }
+function getToken() {
+  try { return localStorage.getItem('olpam_token') || mem.token || ''; } catch (e) { return mem.token || ''; }
+}
+function setToken(t) { mem.token = t; try { localStorage.setItem('olpam_token', t); } catch (e) {} }
+
+function api(action, data, keepalive) {
   data = data || {}; data.action = action;
   return fetch(CONFIG.API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // preflight 방지
+    keepalive: !!keepalive, // 올웨이즈 앱으로 넘어가도 전송이 끊기지 않게
     body: JSON.stringify(data)
   }).then(function(r){ return r.json(); });
 }
@@ -246,6 +340,28 @@ function show(id) {
   ['view-home','view-pin','view-team','view-register','view-done','view-admin-login','view-admin']
     .forEach(function(v){ document.getElementById(v).classList.toggle('hidden', v !== id); });
   window.scrollTo(0, 0);
+}
+function isShown(id) { return !document.getElementById(id).classList.contains('hidden'); }
+function openModal(id) {
+  var el = document.getElementById(id);
+  el.classList.remove('closing'); el.classList.remove('hidden');
+}
+function closeModal(id) { // 부드럽게 흐려지며 닫힘
+  var el = document.getElementById(id);
+  if (el.classList.contains('hidden') || el.classList.contains('closing')) return;
+  el.classList.add('closing');
+  setTimeout(function(){
+    if (!el.classList.contains('closing')) return;
+    el.classList.add('hidden'); el.classList.remove('closing');
+    if (id === 'modal') maybeInstallPopup();
+  }, 280);
+}
+var toastTimer;
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 2600);
 }
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
@@ -299,7 +415,7 @@ document.getElementById('search').addEventListener('input', renderPeople);
 
 function loadPeople() {
   api('listPeople').then(function(res) {
-    if (res.ok) { people = res.people; renderPeople(); }
+    if (res.ok) { people = res.people; store('olpam_people', people); renderPeople(); }
   }).catch(function(){});
 }
 
@@ -320,111 +436,249 @@ function pickPerson(id) {
 }
 function submitPin() {
   var pin = document.getElementById('pin').value.trim();
-  var btn = document.getElementById('pin-btn');
-  btn.disabled = true;
+  var err = document.getElementById('pin-err');
+  if (!/^\d{4}$/.test(pin)) { err.textContent = '비밀번호는 숫자 4자리예요.'; return; }
+  var btn = document.getElementById('pin-btn'), label = btn.textContent;
+  btn.disabled = true; btn.textContent = '들어가는 중…'; err.textContent = '';
   var action = selected.pinSet ? 'loginPin' : 'claimPin';
   api(action, { memberId: selected.id, pin: pin,
                 entryCode: document.getElementById('entry-code').value.trim() })
     .then(function(res) {
-      btn.disabled = false;
-      if (!res.ok) { document.getElementById('pin-err').textContent = res.error; return; }
-      localStorage.setItem('olpam_token', res.token);
+      btn.disabled = false; btn.textContent = label;
+      if (!res.ok) {
+        // 저장해 둔 목록이 오래된 경우: 알맞은 화면으로 바꿔서 다시 안내
+        if (/^(이미 비밀번호가|먼저 비밀번호를)/.test(res.error)) {
+          selected.pinSet = !selected.pinSet; pickPerson(selected.id); loadPeople();
+        }
+        err.textContent = res.error; return;
+      }
+      selected.pinSet = true; store('olpam_people', people);
+      clearMyData();
+      setToken(res.token);
       renderTeam(res.me, res.team);
+      maybeInstallPopup();
     })
-    .catch(function(){ btn.disabled = false;
-      document.getElementById('pin-err').textContent = '연결이 안 돼요. 잠시 후 다시 해주세요.'; });
+    .catch(function(){ btn.disabled = false; btn.textContent = label; err.textContent = NET_ERR; });
 }
+function clearMyData() { ['olpam_view','olpam_pressed','olpam_pending'].forEach(drop); }
 function autoLogin() {
-  var token = localStorage.getItem('olpam_token');
-  if (!token) { loadPeople(); return; }
-  api('me', { token: token }).then(function(res) {
-    if (res.ok) renderTeam(res.me, res.team);
-    else { localStorage.removeItem('olpam_token'); loadPeople(); }
-  }).catch(function(){ loadPeople(); });
+  people = load('olpam_people', []);
+  if (!getToken()) { loadPeople(); return; }
+  var saved = load('olpam_view', null);
+  if (saved && saved.me && saved.team) { // 지난 화면을 먼저 보여 주고 뒤에서 갱신
+    renderTeam(saved.me, saved.team);
+    maybeInstallPopup();
+  }
+  refreshTeam();
+  setTimeout(loadPeople, 1500);
 }
-function logout() {
-  localStorage.removeItem('olpam_token');
+function goHomeSignedOut() {
+  drop('olpam_token'); mem.token = ''; clearMyData();
+  curMe = curTeam = null; leaving = acked = false; lastMates = '';
+  document.getElementById('modal').classList.add('hidden');
   loadPeople(); show('view-home');
 }
+function logout() { goHomeSignedOut(); }
 
 /* ---- 내 팀 ---- */
+var curMe = null, curTeam = null, refreshing = false, lastRefresh = 0, leaving = false, acked = false, lastMates = '';
+
+/** 초기화 시각 기준 오늘 (한국 시간) */
+function dayKey() {
+  var h = curTeam && curTeam.resetHour != null ? curTeam.resetHour : 4;
+  return new Date(Date.now() + (9 - h) * 3600000).toISOString().slice(0, 10);
+}
+/** 오늘 이 휴대폰에서 누른 팀원 */
+function pressedToday() {
+  var p = load('olpam_pressed', null);
+  return p && p.day === dayKey() ? p.ids : [];
+}
+function pendingToday() {
+  var p = load('olpam_pending', null);
+  return p && p.day === dayKey() ? p.ids : [];
+}
+function setIds(key, ids) { store(key, { day: dayKey(), ids: ids }); }
+
+function refreshTeam() {
+  var token = getToken();
+  if (!token || refreshing) return;
+  refreshing = true; lastRefresh = Date.now();
+  api('me', { token: token }).then(function(res) {
+    refreshing = false;
+    if (token !== getToken()) return;
+    if (res.ok) {
+      var first = !curTeam;
+      if (first || isShown('view-team')) renderTeam(res.me, res.team);
+      if (first) maybeInstallPopup();
+    } else if (res.auth) goHomeSignedOut();
+  }).catch(function(){ refreshing = false; if (!curTeam) loadPeople(); });
+}
 function renderTeam(me, team) {
-  document.getElementById('team-name').textContent = me.nickname + ' 님의 팀';
-  document.getElementById('team-summary').textContent =
-    '오늘 내 링크를 누른 팀원 ' + team.pressedMineCount + '/' + team.mates.length;
+  curMe = me; curTeam = team;
+  store('olpam_view', { me: me, team: team });
+  var fresh = !team.day || team.day === dayKey(); // 하루가 지난 저장 화면은 표시를 비움
+  var mine = pressedToday(), pressedMe = 0;
   var left = document.getElementById('leave-left');
   if (team.leaveDeadline) {
     var hours = Math.max(0, Math.round((new Date(team.leaveDeadline) - new Date()) / 3600000));
     left.textContent = '체크 안 하면 ' + hours + '시간 뒤 자동 탈퇴';
   } else left.textContent = '';
-  document.getElementById('mates').innerHTML = team.mates.map(function(m) {
-    var badge = m.pressedMine
-      ? '<span class="badge done">내 링크 눌렀어요 ✓</span>'
-      : '<span class="badge wait">아직 안 눌렀어요</span>';
-    var mine = m.iPressed ? ' <span class="badge mine">내가 눌렀어요</span>' : '';
-    return '<div class="mate"><div class="name"><span>' + esc(m.nickname) + '</span>' + badge + '</div>' +
-      '<button class="green" onclick="pressMate(\'' + m.id + '\',\'' + esc(m.link) + '\')">' +
-      '비료 링크 눌러주기' + mine + '</button></div>';
+  mateLinks = {};
+  var html = team.mates.map(function(m) {
+    mateLinks[m.id] = m.link;
+    var theyPressed = fresh && m.pressedMine;
+    var iPressed = (fresh && m.iPressed) || mine.indexOf(m.id) >= 0;
+    if (theyPressed) pressedMe++;
+    var ok = LINK_RE.test(m.link);
+    return '<div class="mate"><div class="name"><span>' + esc(m.nickname) + '</span>' +
+      '<button class="chip ' + (theyPressed ? 'done' : 'wait') + '" onclick="chipInfo(\'' + esc(m.id) + '\',' + !!theyPressed + ')">' +
+      (theyPressed ? '오늘 체크함' : '미방문') + '</button></div>' +
+      '<a class="press ' + (iPressed ? 'pressed' : 'green') + '" id="press-' + esc(m.id) + '" href="' + (ok ? esc(m.link) : '#') +
+      '" target="_blank" rel="noopener" onclick="return pressMate(\'' + esc(m.id) + '\')">' +
+      '<span>비료 링크 눌러주기</span><span class="state">' + (iPressed ? '오늘 누름 ✓' : '누르기') + '</span></a></div>';
   }).join('');
-  var leaveBtn = document.getElementById('leave-btn');
-  leaveBtn.textContent = team.leaveRequested ? '그만하기 요청됨 (방장 확인 중)' : '이제 그만하기';
-  leaveBtn.disabled = !!team.leaveRequested;
-  show('view-team');
-  if (team.teamChanged) document.getElementById('modal').classList.remove('hidden');
+  var box = document.getElementById('mates');
+  if (html !== lastMates || !box.firstChild) { box.innerHTML = html; lastMates = html; } // 바뀐 것이 있을 때만 다시 그림
+  document.getElementById('team-name').textContent = me.nickname + ' 님의 팀';
+  document.getElementById('team-summary').textContent =
+    '오늘 내 링크를 누른 팀원 ' + pressedMe + '/' + team.mates.length;
+  var leaveBtn = document.getElementById('leave-btn'), asked = team.leaveRequested || leaving;
+  leaveBtn.textContent = asked ? '그만하기 요청됨 (방장 확인 중)' : '이제 그만하기';
+  leaveBtn.disabled = !!asked;
+  if (!isShown('view-team')) show('view-team');
+  if (!team.teamChanged) acked = false;
+  else if (!acked) openModal('modal');
 }
-function pressMate(targetId, link) {
-  window.open(link, '_blank');
-  api('check', { token: localStorage.getItem('olpam_token'), targetId: targetId })
-    .then(function(res){ if (res.ok) {
-      api('me', { token: localStorage.getItem('olpam_token') })
-        .then(function(r){ if (r.ok) renderTeam(r.me, r.team); });
-    }});
+function chipInfo(id, done) {
+  var m = curTeam.mates.filter(function(x){ return x.id === id; })[0];
+  if (m) toast(m.nickname + ' 님이 오늘 내 링크를 ' + (done ? '눌렀어요.' : '아직 안 눌렀어요.'));
 }
+/** 링크는 원래 링크(a)로 열리고, 누른 표시는 앱으로 넘어가기 전에 먼저 저장 */
+function pressMate(targetId) {
+  if (!LINK_RE.test(mateLinks[targetId] || '')) {
+    toast('링크가 올바르지 않아요. 방장에게 문의해 주세요.'); return false;
+  }
+  var ids = pressedToday(), wait = pendingToday();
+  if (ids.indexOf(targetId) < 0) ids.push(targetId);
+  if (wait.indexOf(targetId) < 0) wait.push(targetId);
+  setIds('olpam_pressed', ids); setIds('olpam_pending', wait);
+  var el = document.getElementById('press-' + targetId);
+  el.classList.remove('green'); el.classList.add('pressed');
+  el.querySelector('.state').textContent = '오늘 누름 ✓';
+  sendCheck(targetId);
+  return true;
+}
+var sending = {};
+function sendCheck(id) {
+  if (sending[id]) return;
+  var token = getToken(), started = Date.now();
+  sending[id] = started;
+  api('check', { token: token, targetId: id }, true).then(function(res) {
+    if (sending[id] === started) delete sending[id];
+    if (token !== getToken()) return;
+    if (!res.ok && res.auth) { goHomeSignedOut(); return; }
+    if (!res.ok && res.error !== '팀원을 찾을 수 없어요.') return; // 일시 오류는 다시 보냄
+    setIds('olpam_pending', pendingToday().filter(function(x){ return x !== id; }));
+    if (!res.ok) {
+      setIds('olpam_pressed', pressedToday().filter(function(x){ return x !== id; }));
+      refreshTeam(); return;
+    }
+    if (res.team && isShown('view-team')) renderTeam(res.me, res.team);
+  }).catch(function(){ if (sending[id] === started) delete sending[id]; });
+}
+/** 전송이 확인되지 않은 체크를 다시 보냄 (서버는 같은 날 중복을 한 번만 기록) */
+function flushPending() {
+  if (!getToken()) return;
+  pendingToday().forEach(function(id) {
+    if (sending[id] && Date.now() - sending[id] > 15000) delete sending[id];
+    sendCheck(id);
+  });
+}
+/** 올웨이즈 앱에서 돌아왔을 때: 누른 표시를 바로 보여 주고 뒤에서 갱신 */
+function onReturn() {
+  if (document.visibilityState === 'hidden' || !getToken()) return;
+  if (curTeam && isShown('view-team')) renderTeam(curMe, curTeam);
+  flushPending();
+  if (Date.now() - lastRefresh > 3000) refreshTeam();
+}
+document.addEventListener('visibilitychange', onReturn);
+window.addEventListener('pageshow', function(e){ if (e.persisted) onReturn(); });
+window.addEventListener('focus', onReturn);
+window.addEventListener('online', onReturn);
+setInterval(function(){ if (document.visibilityState === 'visible') flushPending(); }, 12000);
+setInterval(function(){
+  if (document.visibilityState === 'visible' && isShown('view-team')) refreshTeam();
+}, 60000);
+
 function ackTeamChanged() {
-  document.getElementById('modal').classList.add('hidden');
-  api('ackTeamChanged', { token: localStorage.getItem('olpam_token') });
+  acked = true;
+  if (curTeam) { curTeam.teamChanged = false; store('olpam_view', { me: curMe, team: curTeam }); }
+  closeModal('modal');
+  api('ackTeamChanged', { token: getToken() }, true).catch(function(){ acked = false; });
 }
 function requestLeave() {
   if (!confirm('정말 그만하시겠어요? 방장 확인 후 팀에서 빠집니다.')) return;
-  api('requestLeave', { token: localStorage.getItem('olpam_token') }).then(function(res) {
-    if (res.ok) { alert('요청했어요.'); autoLogin(); }
-  });
+  leaving = true; renderTeam(curMe, curTeam);
+  function undo(msg) { leaving = false; renderTeam(curMe, curTeam); toast(msg); }
+  api('requestLeave', { token: getToken() }, true).then(function(res) {
+    if (res.auth) { goHomeSignedOut(); return; }
+    if (!res.ok) { undo(res.error); return; }
+    leaving = false; curTeam.leaveRequested = true; renderTeam(curMe, curTeam);
+    toast('요청했어요.');
+  }).catch(function(){ undo(NET_ERR); });
 }
 
 /* ---- 신청 ---- */
 function submitRegister() {
-  var btn = document.getElementById('reg-btn');
-  btn.disabled = true;
+  var btn = document.getElementById('reg-btn'), err = document.getElementById('reg-err');
+  var link = document.getElementById('reg-link').value.trim();
+  if (!document.getElementById('reg-nick').value.trim()) { err.textContent = '닉네임을 입력해 주세요.'; return; }
+  if (!LINK_RE.test(link)) { err.textContent = LINK_ERR; return; }
+  if (!/^\d{4}$/.test(document.getElementById('reg-pin').value.trim())) { err.textContent = '비밀번호는 숫자 4자리예요.'; return; }
+  btn.disabled = true; btn.textContent = '신청하는 중…'; err.textContent = '';
   api('register', {
     nickname: document.getElementById('reg-nick').value.trim(),
-    link: document.getElementById('reg-link').value.trim(),
-    pin: document.getElementById('reg-pin').value.trim()
+    link: link,
+    pin: document.getElementById('reg-pin').value.trim(),
+    entryCode: document.getElementById('reg-entry').value.trim()
   }).then(function(res) {
-    btn.disabled = false;
+    btn.disabled = false; btn.textContent = '신청하기';
     if (!res.ok) { document.getElementById('reg-err').textContent = res.error; return; }
     document.getElementById('done-detail').textContent = res.matched
       ? '바로 팀에 매칭됐어요! 닉네임을 찾아 들어가세요.'
       : (res.pendingApproval ? '방장 승인 후 매칭됩니다.' : '대기 ' + res.waitingNumber + '번이에요.');
     loadPeople();
     show('view-done');
-  }).catch(function(){ btn.disabled = false;
-    document.getElementById('reg-err').textContent = '연결이 안 돼요. 잠시 후 다시 해주세요.'; });
+  }).catch(function(){ btn.disabled = false; btn.textContent = '신청하기'; err.textContent = NET_ERR; });
 }
 
 /* ---- 방장 ---- */
+var adminD = null, adminBusy = 0;
 function adminLogin() {
+  var btn = document.getElementById('admin-btn'), err = document.getElementById('admin-err');
   adminPassword = document.getElementById('admin-pw').value;
+  btn.disabled = true; btn.textContent = '들어가는 중…'; err.textContent = '';
+  function done() { btn.disabled = false; btn.textContent = '들어가기'; }
   api('adminLogin', { password: adminPassword }).then(function(res) {
-    if (!res.ok) { document.getElementById('admin-err').textContent = res.error; return; }
+    done();
+    if (!res.ok) { err.textContent = res.error; return; }
+    document.getElementById('admin-pw').value = '';
     renderAdmin(res.data); show('view-admin');
-  });
+  }).catch(function(){ done(); err.textContent = NET_ERR; });
 }
 function adminRefresh() {
+  toast('새로 불러오는 중…');
   api('adminData', { password: adminPassword }).then(function(res) {
-    if (res.ok) renderAdmin(res.data);
-  });
+    if (!res.ok) { toast(res.error); return; }
+    if (!adminBusy) renderAdmin(res.data);
+    toast('새로고침했어요.');
+  }).catch(function(){ toast(NET_ERR); });
 }
 function renderAdmin(d) {
+  adminD = d;
+  adminNames = {};
+  if (d.resetHour != null && document.activeElement !== document.getElementById('reset-hour'))
+    document.getElementById('reset-hour').value = String(d.resetHour);
   var html = '<div class="summary">팀 ' + d.teamCount + '개 · 팀원 ' + d.memberCount + '명</div>';
   if (!d.entryCodeSet) html += '<div class="err">입장 코드를 먼저 정해 주세요. (아래에서 설정)</div>';
   html += '<h3>승인 대기</h3>' + (d.waiting.filter(function(w){ return w.status === '승인대기'; })
@@ -445,10 +699,11 @@ function renderAdmin(d) {
   html += '<h3>전체 팀</h3>' + d.teams.map(function(t) {
     return '<div style="margin:10px 0;"><b>' + esc(t.name) + '</b> (' + t.members.length + '/4)' +
       t.members.map(function(m) {
+        adminNames[m.id] = m.nickname;
         return '<div class="row"><span>' + esc(m.nickname) +
           (m.pinSet ? '' : ' · 비번 미등록') + (m.leaveReq ? ' · <b>그만하기 요청</b>' : '') + '</span>' +
           '<span><button class="yellow" onclick="adminResetPin(\'' + m.id + '\')">비번 초기화</button> ' +
-          '<button class="orange" onclick="adminDelete(\'' + m.id + '\',\'' + esc(m.nickname) + '\')">삭제</button></span></div>';
+          '<button class="orange" onclick="adminDelete(\'' + esc(m.id) + '\')">삭제</button></span></div>';
       }).join('') + '</div>';
   }).join('');
   html += '<h3>자동 탈퇴 내역</h3>' + (d.autoLeaveLog.map(function(e) {
@@ -461,30 +716,137 @@ function renderAdmin(d) {
   }).join('');
   document.getElementById('admin-body').innerHTML = html;
 }
-function adminCall(action, extra) {
+/** 화면을 먼저 바꾸고(change) 서버에는 뒤에서 저장. 실패하면 되돌림 */
+function adminCall(action, extra, okMsg, change) {
   var data = { password: adminPassword };
   for (var k in extra) data[k] = extra[k];
-  api(action, data).then(function(res) {
-    if (!res.ok) { alert(res.error); return; }
-    if (res.data) renderAdmin(res.data); else adminRefresh();
+  if (change && adminD) { change(adminD); renderAdmin(adminD); }
+  adminBusy++;
+  function failed(msg) { adminBusy--; alert(msg); adminRefresh(); }
+  api(action, data, true).then(function(res) {
+    if (!res.ok) { failed(res.error); return; }
+    adminBusy--;
+    if (res.data && !adminBusy) renderAdmin(res.data); // 연달아 누르면 마지막 결과만 반영
+    if (okMsg) toast(okMsg);
+  }).catch(function(){ failed(NET_ERR); });
+}
+function dropWaiting(id) { return function(d){ d.waiting = d.waiting.filter(function(w){ return w.id !== id; }); }; }
+function adminApprove(id) {
+  adminCall('adminApprove', { memberId: id }, '승인했어요.', function(d) {
+    d.waiting.forEach(function(w){ if (w.id === id) w.status = '대기'; });
   });
 }
-function adminApprove(id) { adminCall('adminApprove', { memberId: id }); }
-function adminReject(id) { adminCall('adminReject', { memberId: id }); }
-function adminResetPin(id) { if (confirm('비밀번호를 초기화할까요?')) adminCall('adminResetPin', { memberId: id }); }
-function adminDelete(id, nick) { if (confirm(nick + ' 님을 삭제할까요?')) adminCall('adminDeleteMember', { memberId: id }); }
-function adminSetEntry() {
-  adminCall('adminSetEntryCode', { entryCode: document.getElementById('new-entry').value.trim() });
-  alert('입장 코드를 저장했어요. 카카오 공지에 올려주세요.');
+function adminReject(id) { adminCall('adminReject', { memberId: id }, '거절했어요.', dropWaiting(id)); }
+function adminResetPin(id) {
+  if (confirm('비밀번호를 초기화할까요?')) adminCall('adminResetPin', { memberId: id }, '초기화했어요.', function(d) {
+    d.teams.forEach(function(t){ t.members.forEach(function(m){ if (m.id === id) m.pinSet = false; }); });
+  });
 }
+function adminDelete(id) {
+  if (confirm((adminNames[id] || '') + ' 님을 삭제할까요?')) adminCall('adminDeleteMember', { memberId: id }, '삭제했어요.', function(d) {
+    d.teams.forEach(function(t){
+      var n = t.members.length;
+      t.members = t.members.filter(function(m){ return m.id !== id; });
+      d.memberCount -= n - t.members.length;
+    });
+  });
+}
+function adminSetEntry() {
+  var code = document.getElementById('new-entry').value.trim();
+  if (!code) { toast('입장 코드를 입력해 주세요.'); return; }
+  toast('저장하는 중…');
+  adminCall('adminSetEntryCode', { entryCode: code }, '입장 코드를 저장했어요. 카카오 공지에 올려주세요.');
+}
+function adminSetResetHour() {
+  var h = document.getElementById('reset-hour').value;
+  toast('저장하는 중…');
+  adminCall('adminSetResetHour', { hour: h }, '매일 ' + hourName(Number(h)) + '에 초기화돼요.', function(d){ d.resetHour = Number(h); });
+}
+function hourName(h) {
+  return (h < 6 ? '새벽 ' : h < 12 ? '오전 ' : h < 18 ? '오후 ' : '밤 ') + (h === 0 ? 12 : h > 12 ? h - 12 : h) + '시';
+}
+document.getElementById('reset-hour').innerHTML = Array.apply(null, Array(24)).map(function(_, h) {
+  return '<option value="' + h + '"' + (h === 4 ? ' selected' : '') + '>' + hourName(h) + '</option>';
+}).join('');
 function adminChangePw() {
   var pw = document.getElementById('new-admin-pw').value;
   api('adminChangePassword', { password: adminPassword, newPassword: pw }).then(function(res) {
     if (!res.ok) { alert(res.error); return; }
-    adminPassword = pw; alert('비밀번호를 바꿨어요.');
-  });
+    adminPassword = pw; document.getElementById('new-admin-pw').value = ''; toast('비밀번호를 바꿨어요.');
+  }).catch(function(){ alert(NET_ERR); });
 }
 
+/* ---- 바탕화면 설치 ---- */
+var UA = navigator.userAgent;
+var IS_KAKAO = /KAKAOTALK/i.test(UA);
+var IS_INAPP = /NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps/i.test(UA); // 설치가 안 되는 앱 속 브라우저
+var IS_ANDROID = /Android/i.test(UA);
+var IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+var INSTALL_EVERY = 5 * 86400000; // 설치 안 한 사람에게 5일에 한 번
+var installEvent = null;
+function isInstalled() {
+  return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches ||
+         !!load('olpam_installed', false);
+}
+function updateInstallUi() {
+  var can = !isInstalled() && (IS_ANDROID || IS_IOS || !!installEvent);
+  document.getElementById('install-btn').classList.toggle('hidden', !can);
+  document.getElementById('home-banner').classList.toggle('hidden', !can);
+}
+/** 설치로 이어질 수 있을 때만 자동 팝업. 안 되는 브라우저에서는 그냥 넘어감 */
+function maybeInstallPopup() {
+  if (isInstalled() || !isShown('view-team') || isShown('modal') || isShown('install-modal')) return;
+  if (IS_INAPP || !(IS_IOS || (IS_ANDROID && (installEvent || IS_KAKAO)))) return;
+  if (Date.now() - load('olpam_install_at', 0) < INSTALL_EVERY) return;
+  openInstall();
+}
+function stepList(list) {
+  return '<ol class="steps">' + list.map(function(t, i){ return '<li><b>' + (i + 1) + '</b><span>' + t + '</span></li>'; }).join('') + '</ol>';
+}
+function openInstall() {
+  store('olpam_install_at', Date.now());
+  var body, ok = '';
+  if (installEvent) { body = '<div class="hint">주소창 없이 앱처럼 바로 열려요.</div>'; ok = '설치하기'; }
+  else if (IS_KAKAO) {
+    var b = IS_IOS ? '사파리로' : '크롬으로';
+    body = '<div class="hint">카카오톡 안에서는 설치할 수 없어요.<br>' + b + ' 열면 설치할 수 있어요.</div>';
+    ok = b + ' 열기';
+  }
+  else if (IS_IOS) body = stepList(['<strong>공유 버튼</strong> (안 보이면 ⋯ 먼저)', '<strong>홈 화면에 추가</strong>', '오른쪽 위 <strong>추가</strong>']);
+  else body = stepList(['브라우저 <strong>메뉴</strong> (⋮ 또는 ≡)', '<strong>홈 화면에 추가</strong> 또는 <strong>앱 설치</strong>']);
+  document.getElementById('install-body').innerHTML = body;
+  document.getElementById('install-ok').classList.toggle('hidden', !ok);
+  document.getElementById('install-ok').textContent = ok;
+  document.getElementById('install-later').textContent = ok ? '나중에' : '닫기';
+  openModal('install-modal');
+}
+function doInstall() {
+  closeModal('install-modal');
+  if (installEvent) {
+    var ev = installEvent; installEvent = null;
+    ev.prompt();
+    if (ev.userChoice) ev.userChoice.then(function(c) {
+      if (c && c.outcome === 'accepted') store('olpam_installed', true);
+      updateInstallUi();
+    });
+  } else if (IS_KAKAO) {
+    location.href = IS_ANDROID
+      ? 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end'
+      : 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.origin + location.pathname);
+  }
+}
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  installEvent = e;
+  drop('olpam_installed'); // 이 신호가 오면 아직 설치되지 않은 상태
+  updateInstallUi(); maybeInstallPopup();
+});
+window.addEventListener('appinstalled', function() {
+  installEvent = null; store('olpam_installed', true); updateInstallUi(); toast('바탕화면에 설치했어요.');
+});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});
+
+updateInstallUi();
 autoLogin();
 </script>
 </body>

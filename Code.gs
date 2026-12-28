@@ -11,14 +11,15 @@
  */
 
 var SPREADSHEET_ID = '1WVaPDX-QO3Fgona3ojDKNuhY5kbkLu-WGTKZW8Q4Oss';
-var DEFAULT_ADMIN_PASSWORD = '000057'; // 최초 setup 시 해시로 저장됨. 방장 화면에서 변경 권장
 var TEAM_SIZE = 4;
 var AUTO_LEAVE_HOURS = 48;
-var SEED_GRACE_DAYS = 7;      // 기존 멤버 첫 체크 유예
+var SEED_GRACE_DAYS = 7;      // 비밀번호를 만든 날부터 자동 탈퇴 유예
 var TOKEN_DAYS = 180;
 var REJOIN_APPROVAL_LIMIT = 3;
-var QR_LINK = 'https://go-alwayz.ilevit.com/AXi1/avrj8pt';
-var ALLOWED_HOSTS = ['alwayzshop.page.link', 'go-alwayz.ilevit.com'];
+var DEFAULT_RESET_HOUR = 4;   // 하루가 바뀌는 시각(한국 시간). 방장 화면에서 변경
+var AUTO_LEAVE_EVERY_MIN = 10; // 요청 처리 중 자동 탈퇴 검사 최소 간격
+var QR_LINK = 'https://alwayzshop.page.link/qXXmVsws8Fe9iNmu9';
+var ALLOWED_HOSTS = ['alwayzshop.page.link', 'go-alwayz.ilevit.com', 'link.prod.ilevit.com'];
 
 // 팀원기록 컬럼 (1-based)
 var M = { TEAM:1, NICK:2, LINK:3, PIN_SET:4, PIN_DATE:5, STATUS:6, NOTE:7,
@@ -34,20 +35,25 @@ var SETTING_HEADERS = ['키','값'];
 
 /* ================= 진입점 ================= */
 
+var READ_ACTIONS = { listPeople:true, me:true }; // 읽기 전용: 순서를 기다리지 않고 바로 응답
+
 function doPost(e) {
-  var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+  var lock = null;
   try {
     resetCache_();
     var req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (!ACTIONS.hasOwnProperty(req.action)) return json_({ ok:false, error:'알 수 없는 요청입니다.' });
     var fn = ACTIONS[req.action];
-    if (!fn) return json_({ ok:false, error:'알 수 없는 요청입니다.' });
-    autoLeave_(); // 요청 처리 전 48시간 규칙 적용 (유예 기간 내 멤버는 제외됨)
+    if (!READ_ACTIONS[req.action]) {
+      lock = LockService.getScriptLock();
+      lock.waitLock(30000);
+      autoLeaveIfDue_(); // 48시간 규칙 적용 (유예 기간 내 멤버는 제외됨)
+    }
     return json_(fn(req));
   } catch (err) {
     return json_({ ok:false, error:String((err && err.message) || err) });
   } finally {
-    lock.releaseLock();
+    if (lock) { SpreadsheetApp.flush(); if (_c.peopleDirty) cacheDel_('people'); lock.releaseLock(); }
   }
 }
 function doGet() { return json_({ ok:true, service:'올팜팀자동매칭' }); }
@@ -56,14 +62,19 @@ function json_(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 function err_(msg) { return { ok:false, error:msg }; }
+function authErr_() { return { ok:false, auth:true, error:'다시 로그인해 주세요.' }; }
 
 /* ================= 액션 ================= */
 
 var ACTIONS = {
   listPeople: function() {
-    return { ok:true, people: activeMembers_().map(function(m){
+    var cached = cacheGet_('people');
+    if (cached) return { ok:true, people:JSON.parse(cached) };
+    var list = activeMembers_().map(function(m){
       return { id:m.id, nickname:m.nickname, team:m.team, pinSet:!!m.pinHash };
-    }) };
+    });
+    cachePut_('people', JSON.stringify(list), 60);
+    return { ok:true, people:list };
   },
   claimPin: function(req) {          // 처음 비밀번호 만들기 (입장 코드 필요)
     var m = findMember_(req.memberId);
@@ -73,6 +84,7 @@ var ACTIONS = {
     if (!checkEntryCode_(req.entryCode)) { fail_('pin_' + m.id); return err_('입장 코드가 맞지 않아요.'); }
     if (!validPin_(req.pin)) return err_('비밀번호는 숫자 4자리예요.');
     clearFail_('pin_' + m.id);
+    m.graceUntil = new Date(Date.now() + SEED_GRACE_DAYS * 86400000).toISOString(); // 유예는 비밀번호를 만든 때부터
     setPin_(m, req.pin);
     logEvent_(m.nickname, m.team, '비밀번호등록', '첫 등록');
     return loginResult_(m);
@@ -88,13 +100,13 @@ var ACTIONS = {
   },
   me: function(req) {                // 토큰 자동 로그인 + 내 팀 정보
     var m = memberByToken_(req.token);
-    if (!m) return err_('다시 로그인해 주세요.');
+    if (!m) return authErr_();
     touch_(m);
     return { ok:true, me:publicMe_(m), team:teamView_(m) };
   },
   check: function(req) {             // 팀원 링크 눌렀어요
     var m = memberByToken_(req.token);
-    if (!m) return err_('다시 로그인해 주세요.');
+    if (!m) return authErr_();
     var target = findMember_(req.targetId);
     if (!target || target.status !== '활동중' || target.team !== m.team || target.id === m.id)
       return err_('팀원을 찾을 수 없어요.');
@@ -111,27 +123,31 @@ var ACTIONS = {
     m.lastCheck = nowIso_();
     m.lastActive = m.lastCheck;
     saveMember_(m);
-    return { ok:true };
+    return { ok:true, me:publicMe_(m), team:teamView_(m) };
   },
   ackTeamChanged: function(req) {
     var m = memberByToken_(req.token);
-    if (!m) return err_('다시 로그인해 주세요.');
+    if (!m) return authErr_();
     m.teamChanged = '';
     saveMember_(m);
     return { ok:true };
   },
   requestLeave: function(req) {
     var m = memberByToken_(req.token);
-    if (!m) return err_('다시 로그인해 주세요.');
+    if (!m) return authErr_();
     m.leaveReq = 'Y';
     saveMember_(m);
     logEvent_(m.nickname, m.team, '그만하기요청', '');
     return { ok:true };
   },
-  register: function(req) {          // 신규 신청 -> 즉시 자동 매칭 시도
+  register: function(req) {          // 신규 신청 -> 즉시 자동 매칭 시도 (입장 코드 필요)
+    if (locked_('register')) return err_('시도가 많아 잠시 잠겼어요. 10분 뒤 다시 해주세요.');
+    if (!checkEntryCode_(req.entryCode)) { fail_('register', 20); return err_('입장 코드가 맞지 않아요.'); }
+    clearFail_('register');
     var nick = String(req.nickname || '').trim();
     var link = String(req.link || '').trim();
     if (!nick || nick.length > 30) return err_('닉네임을 입력해 주세요.');
+    if (/[<>"'`\\]/.test(nick) || /^[=+\-@]/.test(nick)) return err_('닉네임에 쓸 수 없는 기호가 있어요.');
     if (!validPin_(req.pin)) return err_('비밀번호는 숫자 4자리예요.');
     var linkErr = validateLink_(link);
     if (linkErr) return err_(linkErr);
@@ -217,6 +233,14 @@ var ACTIONS = {
     logEvent_('방장', '', '입장코드설정', '');
     return { ok:true, data:adminData_() };
   },
+  adminSetResetHour: function(req) {
+    var e = checkAdmin_(req); if (e) return e;
+    var h = String(req.hour == null ? '' : req.hour).trim();
+    if (!/^\d{1,2}$/.test(h) || Number(h) > 23) return err_('0시부터 23시 사이로 골라 주세요.');
+    setSetting_('resetHour', String(Number(h)));
+    logEvent_('방장', '', '초기화시간설정', Number(h) + '시');
+    return { ok:true, data:adminData_() };
+  },
   adminChangePassword: function(req) {
     var e = checkAdmin_(req); if (e) return e;
     var pw = String(req.newPassword || '');
@@ -242,8 +266,10 @@ function setup() {
   sheet_('_설정', SETTING_HEADERS);
   if (!getSetting_('adminHash')) {
     var salt = Utilities.getUuid();
+    var firstPw = Utilities.getUuid().slice(0, 8);
     setSetting_('adminSalt', salt);
-    setSetting_('adminHash', hash_(salt, DEFAULT_ADMIN_PASSWORD));
+    setSetting_('adminHash', hash_(salt, firstPw));
+    Logger.log('방장 임시 비밀번호: ' + firstPw + ' (방장 화면에서 바로 변경해 주세요)');
   }
   var last = sheet.getLastRow();
   if (last < 2) { Logger.log('팀원 행이 없습니다. 팀원기록 탭에 팀/닉네임/비료링크를 넣어주세요.'); return; }
@@ -274,28 +300,38 @@ function installTrigger() {
   ScriptApp.newTrigger('autoLeaveCheck').timeBased().everyHours(1).create();
   Logger.log('트리거 설치 완료');
 }
+/** 요청마다 전체 검사를 하지 않도록 10분에 한 번만 (1시간 트리거와 별개) */
+function autoLeaveIfDue_() {
+  if (cacheGet_('autoLeaveDone')) return;
+  autoLeave_();
+  cachePut_('autoLeaveDone', '1', AUTO_LEAVE_EVERY_MIN * 60);
+}
 function autoLeaveCheck() {
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
-  try { resetCache_(); autoLeave_(); } finally { lock.releaseLock(); }
+  try { resetCache_(); autoLeave_(); }
+  finally { SpreadsheetApp.flush(); if (_c.peopleDirty) cacheDel_('people'); lock.releaseLock(); }
 }
 
 /* ================= 핵심 규칙 ================= */
 
-/** 48시간 미체크 자동 탈퇴 (기존 멤버는 유예 종료 전까지 제외) */
+/** 48시간 미체크 자동 탈퇴 (비밀번호 미등록자와 유예 기간 내 멤버는 제외) */
 function autoLeave_() {
   var now = Date.now(), removed = false;
   activeMembers_().slice().forEach(function(m) {
-    if (now > deadline_(m).getTime()) { removeMember_(m, '자동탈퇴'); removed = true; }
+    var limit = deadline_(m);
+    if (limit && now > limit.getTime()) { removeMember_(m, '자동탈퇴'); removed = true; }
   });
   if (removed) rebalance_();
   pruneChecks_();
 }
+/** 자동 탈퇴 시각. 비밀번호 미등록자는 null(자동 탈퇴 없음). 유예와 48시간 중 더 늦은 쪽 */
 function deadline_(m) {
-  if (m.lastCheck) return new Date(new Date(m.lastCheck).getTime() + AUTO_LEAVE_HOURS * 3600000);
-  if (m.graceUntil) return new Date(m.graceUntil);
-  var base = m.joined ? new Date(m.joined).getTime() : Date.now();
-  return new Date(base + AUTO_LEAVE_HOURS * 3600000);
+  if (!m.pinHash) return null;
+  var from = m.lastCheck || m.joined;
+  var limit = (from ? new Date(from).getTime() : Date.now()) + AUTO_LEAVE_HOURS * 3600000;
+  if (m.graceUntil) limit = Math.max(limit, new Date(m.graceUntil).getTime() || 0);
+  return new Date(limit);
 }
 
 /** 빈자리 채우기(3→2→1명 팀 순) -> 대기자 4명 새 팀 -> 작은 팀 합치기 */
@@ -381,6 +417,7 @@ function newTeamName_() {
 function publicMe_(m) { return { id:m.id, nickname:m.nickname, team:m.team }; }
 function teamView_(m) {
   var mates = activeMembers_().filter(function(x){ return x.team === m.team && x.id !== m.id; });
+  var limit = deadline_(m);
   var today = todayStr_(), todayChecks = checks_().filter(function(c){ return c.date === today; });
   var pressedMine = 0;
   var mateViews = mates.map(function(x) {
@@ -390,8 +427,9 @@ function teamView_(m) {
     return { id:x.id, nickname:x.nickname, link:x.link, pressedMine:pm, iPressed:ip };
   });
   return {
+    day: today, resetHour: resetHour_(),
     name: m.team, mates: mateViews, pressedMineCount: pressedMine,
-    leaveDeadline: deadline_(m).toISOString(),
+    leaveDeadline: limit ? limit.toISOString() : '',
     leaveRequested: m.leaveReq === 'Y',
     teamChanged: m.teamChanged === 'Y'
   };
@@ -404,11 +442,13 @@ function adminData_() {
     teamCount: groups.length,
     memberCount: activeMembers_().length,
     entryCodeSet: !!getSetting_('entryHash'),
+    resetHour: resetHour_(),
     waiting: waiting_().map(function(w){
       return { id:w.id, nickname:w.nickname, status:w.status, leaveCount:w.leaveCount || 0 };
     }),
     soonLeave: activeMembers_().filter(function(m){
-        return deadline_(m).getTime() - now <= 12 * 3600000;
+        var limit = deadline_(m);
+        return !!limit && limit.getTime() - now <= 12 * 3600000;
       }).map(function(m){ return { nickname:m.nickname, team:m.team }; }),
     vacancies: groups.filter(function(t){ return t.members.length < TEAM_SIZE; })
       .map(function(t){ return { team:t.name, count:t.members.length }; }),
@@ -460,7 +500,7 @@ function loginResult_(m) {
   var token = Utilities.getUuid() + Utilities.getUuid();
   var exp = new Date(Date.now() + TOKEN_DAYS * 86400000).toISOString();
   sheet_('_세션', SESSION_HEADERS).appendRow([hash_('token', token), m.id, exp]);
-  if (_c.sessions) _c.sessions.push({ tokenHash:hash_('token', token), memberId:m.id, expires:exp });
+  _c.sessions = null;
   return { ok:true, token:token, me:publicMe_(m), team:teamView_(m) };
 }
 function memberByToken_(token) {
@@ -472,21 +512,23 @@ function memberByToken_(token) {
   return (m && m.status === '활동중') ? m : null;
 }
 function deleteSessions_(memberId) {
-  var keep = sessions_().filter(function(s){ return s.memberId !== memberId; });
-  rewriteSheet_('_세션', SESSION_HEADERS, keep.map(function(s){
-    return [s.tokenHash, s.memberId, s.expires];
-  }));
-  _c.sessions = keep;
+  // 다른 사람의 로그인이 잠깐이라도 사라져 보이지 않게 해당 행만 지움
+  var sh = sheet_('_세션', SESSION_HEADERS);
+  var mine = sessions_().filter(function(s){ return s.memberId === memberId; });
+  if (!mine.length) return;
+  mine.map(function(s){ return s._row; }).sort(function(a, b){ return b - a; })
+    .forEach(function(row){ sh.deleteRow(row); });
+  _c.sessions = null; // 행 번호가 밀리므로 다시 읽음
 }
 /* 시도 제한: 5회 실패 시 10분 잠금 (_설정에 기록) */
 function locked_(key) {
   var v = getSetting_('lock_' + key);
   return !!v && Number(v) > Date.now();
 }
-function fail_(key) {
+function fail_(key, max) {
   var n = (Number(getSetting_('fail_' + key)) || 0) + 1;
   setSetting_('fail_' + key, String(n));
-  if (n >= 5) { setSetting_('lock_' + key, String(Date.now() + 10 * 60000)); setSetting_('fail_' + key, '0'); }
+  if (n >= (max || 5)) { setSetting_('lock_' + key, String(Date.now() + 10 * 60000)); setSetting_('fail_' + key, '0'); }
 }
 function clearFail_(key) {
   if (getSetting_('fail_' + key)) setSetting_('fail_' + key, '0');
@@ -503,7 +545,8 @@ function validateLink_(link) {
     return '한글 없이 링크만 붙여넣어 주세요.';
   var m = link.match(/^https:\/\/([^\/]+)\/.+/);
   if (!m || ALLOWED_HOSTS.indexOf(m[1].toLowerCase()) < 0)
-    return '올팜 비료 링크만 등록할 수 있어요.';
+    return '올팜 비료 링크가 아니에요. 링크를 다시 확인하고, 계속 안 되면 방장에게 문의해 주세요.';
+  if (!/^[A-Za-z0-9\-._~%\/?=&+#:]+$/.test(link)) return '링크 형식이 맞지 않아요.';
   return null;
 }
 
@@ -511,14 +554,20 @@ function validateLink_(link) {
 
 var _c = {};
 function resetCache_() { _c = {}; }
-function ss_() { return SpreadsheetApp.openById(SPREADSHEET_ID); }
+function ss_() { return _c.ss || (_c.ss = SpreadsheetApp.openById(SPREADSHEET_ID)); }
+function cacheGet_(key) { try { return CacheService.getScriptCache().get(key); } catch (e) { return null; } }
+function cachePut_(key, value, sec) { try { CacheService.getScriptCache().put(key, value, sec); } catch (e) {} }
+function cacheDel_(key) { try { CacheService.getScriptCache().remove(key); } catch (e) {} }
 function sheet_(name, headers) {
+  _c.sheets = _c.sheets || {};
+  if (_c.sheets[name]) return _c.sheets[name];
   var ss = ss_();
   var sh = ss.getSheetByName(name) || ss.insertSheet(name);
   var first = sh.getLastRow() >= 1
     ? sh.getRange(1, 1, 1, Math.max(headers.length, sh.getLastColumn())).getValues()[0] : [];
   if (first[0] !== headers[0] || first.length < headers.length || !first[headers.length - 1])
     sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+  _c.sheets[name] = sh;
   return sh;
 }
 function readRows_(name, headers) {
@@ -538,9 +587,20 @@ function toIso_(v) {
   if (v instanceof Date) return v.toISOString();
   return String(v);
 }
+/** 시트가 날짜로 바꿔 저장한 값도 한국 날짜(yyyy-MM-dd)로 읽기 */
+function dateStr_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Seoul', 'yyyy-MM-dd');
+  return String(v || '').slice(0, 10);
+}
 function nowIso_() { return new Date().toISOString(); }
+/** 하루가 바뀌는 시각 (0~23시, 기본 새벽 4시) */
+function resetHour_() {
+  var v = getSetting_('resetHour');
+  var n = Number(v);
+  return v !== '' && n >= 0 && n <= 23 ? Math.floor(n) : DEFAULT_RESET_HOUR;
+}
 function todayStr_() {
-  return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  return Utilities.formatDate(new Date(Date.now() - resetHour_() * 3600000), 'Asia/Seoul', 'yyyy-MM-dd');
 }
 
 function members_() {
@@ -569,12 +629,14 @@ function memberRow_(m) {
 function saveMember_(m) {
   sheet_('팀원기록', MEMBER_HEADERS)
     .getRange(m._row, 1, 1, MEMBER_HEADERS.length).setValues([memberRow_(m)]);
+  _c.peopleDirty = true;
 }
 function appendMember_(m) {
   var sh = sheet_('팀원기록', MEMBER_HEADERS);
   sh.appendRow(memberRow_(m));
   m._row = sh.getLastRow();
   members_().push(m);
+  _c.peopleDirty = true;
 }
 function activeMembers_() {
   return members_().filter(function(m){ return m.status === '활동중' && m.id; });
@@ -582,7 +644,12 @@ function activeMembers_() {
 function findMember_(id) {
   return members_().filter(function(m){ return m.id === id; })[0] || null;
 }
-function touch_(m) { m.lastActive = nowIso_(); saveMember_(m); }
+/** 마지막 접속만 기록 (10분에 한 번, 다른 칸은 건드리지 않음) */
+function touch_(m) {
+  if (m.lastActive && Date.now() - new Date(m.lastActive).getTime() < 10 * 60000) return;
+  m.lastActive = nowIso_();
+  sheet_('팀원기록', MEMBER_HEADERS).getRange(m._row, M.LAST_ACTIVE).setValue(m.lastActive);
+}
 function teamGroups_() {
   var map = {}, order = [];
   activeMembers_().forEach(function(m) {
@@ -636,7 +703,7 @@ function waitingNumber_(id) {
 function checks_() {
   if (!_c.checks) {
     _c.checks = readRows_('_체크기록', CHECK_HEADERS).map(function(r) {
-      return { date:toIso_(r[0]).slice(0, 10), actor:String(r[1] || ''),
+      return { date:dateStr_(r[0]), actor:String(r[1] || ''),
                target:String(r[2] || ''), at:toIso_(r[3]) };
     });
   }
@@ -654,8 +721,8 @@ function pruneChecks_() {
 }
 function sessions_() {
   if (!_c.sessions) {
-    _c.sessions = readRows_('_세션', SESSION_HEADERS).map(function(r) {
-      return { tokenHash:String(r[0] || ''), memberId:String(r[1] || ''), expires:toIso_(r[2]) };
+    _c.sessions = readRows_('_세션', SESSION_HEADERS).map(function(r, i) {
+      return { _row:i + 2, tokenHash:String(r[0] || ''), memberId:String(r[1] || ''), expires:toIso_(r[2]) };
     }).filter(function(s){ return s.tokenHash; });
   }
   return _c.sessions;
