@@ -179,6 +179,13 @@
   .leave-note { background:#fff6e6; border:1.5px solid #f7dcae; color:#7c4d08; border-radius:16px; padding:11px 14px;
     margin:0 0 10px; font-size:14.5px; font-weight:700; line-height:1.5; text-align:center; }
   .leave-note a { color:#7c4d08; }
+  /* 방별 등록 현황 */
+  .room-row { display:flex; align-items:center; gap:9px; padding:7px 0; border-bottom:1px solid #eee; font-size:14.5px; }
+  .room-row b { flex:0 0 52px; } .room-row .num { flex:0 0 54px; text-align:right; font-weight:700; color:#3f5c42; }
+  .room-row .bar { flex:1; height:9px; border-radius:9px; background:#e6efe1; overflow:hidden; }
+  .room-row .bar i { display:block; height:100%; border-radius:9px; background:#45b85c; }
+  .room-row button { flex:0 0 112px; width:auto; min-height:40px; margin:0; padding:0 6px; font-size:13px; text-shadow:none; box-shadow:none; }
+  .room-row .full { flex:0 0 112px; text-align:center; font-size:13px; font-weight:800; color:#178a3c; }
   .team-box { margin:12px 0 18px; }
   .team-box .team-name { font-size:14.5px; font-weight:800; color:#173d1e; line-height:1.4; }
   .room-tag { display:inline-block; padding:1px 8px; margin-right:6px; border-radius:999px; font-size:12px; font-weight:800;
@@ -267,7 +274,7 @@
       <button class="soft-lilac" onclick="show('view-home')">홈으로 이동</button>
     </div>
     <button class="install-link hidden" id="install-btn" onclick="openInstall()">📱 바탕화면 설치하기</button>
-    <button class="report-link" onclick="openReport()">상습 미방문자 알리기</button>
+    <button class="report-link" id="report-btn" onclick="openReport()">자주 미방문한 팀원 알리기</button>
   </section>
 
   <!-- 방장에게 알리기 -->
@@ -324,6 +331,7 @@
   <section id="view-admin" class="hidden admin">
     <button class="soft-lilac" style="min-height:48px;font-size:16px;text-shadow:none;box-shadow:none;margin:0 0 12px;" onclick="show('view-home')">🏠 홈으로</button>
     <div class="card" id="admin-body"></div>
+    <div class="card" id="admin-rooms"></div>
     <div class="card">
       <h3 style="margin-top:0;">팀 보기</h3>
       <select id="room" aria-label="방 고르기" onchange="renderTeams()"></select>
@@ -394,7 +402,12 @@
 <script>
 var CONFIG = {
   // Apps Script 웹앱 배포 URL을 여기에 입력하세요
-  API_URL: 'https://script.google.com/macros/s/AKfycbxwgKhuUdXeHA8RaHrPsdMe4O5V4riA5g31CIywPtzg_Wp8cajihVsGCEnDqs9UGdh_/exec'
+  API_URL: 'https://script.google.com/macros/s/AKfycbxwgKhuUdXeHA8RaHrPsdMe4O5V4riA5g31CIywPtzg_Wp8cajihVsGCEnDqs9UGdh_/exec',
+
+  // 팀 화면 맨 아래 글자
+  REPORT_TITLE: '자주 미방문한 팀원 알리기',
+  // 방장 화면의 [미등록 복사]를 눌렀을 때 복사되는 글. {방} {인원} {이름} {링크} 는 자동으로 바뀜. \n 은 줄바꿈
+  COPY_TEXT: '🌱 {방} 아직 등록 전이신 분 ({인원}명)\n{이름}\n\n아래 링크에서 내 닉네임을 찾아 비밀번호 4자리만 만들어 주세요 🙏\n👉 {링크}'
 };
 
 var people = [], selected = null, adminToken = '';
@@ -994,7 +1007,8 @@ function renderAdmin(d) {
     }).join('') || '<div class="hint">없음</div>');
   document.getElementById('admin-body').innerHTML = html;
   renderTeams();
-  renderTelegram(d.telegram || {});
+  renderRooms();
+  renderTelegram(d.telegram || {}, d.reportHour);
   html = '<h3 style="margin-top:0;">자동 탈퇴 내역</h3>' + (d.autoLeaveLog.map(function(e) {
       return '<div class="row"><span>' + esc(e.nickname) + (e.event === '그만하기탈퇴' ? ' (그만하기)' : '') + ' · ' + esc(e.team) + '</span><span>' +
         esc(String(e.at).slice(0, 10)) + '</span></div>';
@@ -1007,13 +1021,54 @@ function renderAdmin(d) {
   document.getElementById('admin-logs').innerHTML = html;
 }
 
+/* ---- 방별 등록 현황 ---- */
+function roomMembers(room) {
+  var list = [];
+  adminD.teams.forEach(function(t){ if (room === 'all' || roomOf(t.name) === room) list = list.concat(t.members); });
+  return list;
+}
+function renderRooms() {
+  document.getElementById('admin-rooms').innerHTML = '<h3 style="margin-top:0;">방별 등록 현황</h3>' +
+    ['all'].concat(ROOMS, 'etc').map(function(r) {
+      var list = roomMembers(r), done = list.filter(function(m){ return m.pinSet; }).length, left = list.length - done;
+      if (!list.length) return '';
+      return '<div class="room-row"><b>' + (r === 'all' ? '전체' : roomName(r)) + '</b><span class="bar"><i style="width:' + Math.round(done / list.length * 100) + '%"></i></span>' +
+        '<span class="num">' + done + '/' + list.length + '</span>' + (left
+          ? '<button class="soft-lilac" onclick="copyUnjoined(\'' + r + '\')">미등록 ' + left + '명 복사</button>'
+          : '<span class="full">✓ 모두 등록</span>') + '</div>';
+    }).join('');
+}
+function copyUnjoined(room) {
+  var names = roomMembers(room).filter(function(m){ return !m.pinSet; }).map(function(m){ return m.nickname; });
+  var values = { '방':room === 'all' ? '전체' : roomName(room), '인원':names.length, '이름':names.join(', '), '링크':location.origin + location.pathname };
+  copyText(CONFIG.COPY_TEXT.replace(/\{(방|인원|이름|링크)\}/g, function(_, k){ return values[k]; }),
+    values['방'] + ' 미등록 ' + names.length + '명을 복사했어요. 카톡방에 붙여 넣으세요.');
+}
+function copyText(text, okMsg) {
+  function old() { // 카카오톡 속 화면처럼 복사가 막힌 곳
+    var t = document.createElement('textarea');
+    t.value = text; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    t.remove();
+    if (ok) toast(okMsg); else prompt('아래 글을 길게 눌러 복사해 주세요.', text);
+  }
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, old);
+  else old();
+}
+
 /* ---- 텔레그램 연결 ---- */
 var lastTg = '';
-function renderTelegram(t) {
+function renderTelegram(t, hour) {
   var html = t.on
     ? '<div class="hint" style="margin-bottom:6px;"><b style="color:#137033;">✓ 연결됨</b> · ' + esc(t.name) + ' (@' + esc(t.bot) + ')</div>' +
       (t.error ? '<div class="err">' + esc(t.error) + '</div>' : '') +
-      '<div class="pair"><button class="soft-lilac" onclick="tgTest()">시험 알림 보내기</button><button class="soft-gray" onclick="tgOff()">연결 끊기</button></div>'
+      '<div class="pair"><button class="soft-lilac" onclick="tgTest()">시험 알림 보내기</button><button class="soft-gray" onclick="tgOff()">연결 끊기</button></div>' +
+      (hour == null ? '' : '<h3>매일 아침 요약</h3><select id="report-hour" aria-label="아침 요약 시간" onchange="setReportHour()">' +
+        '<option value="off">받지 않기</option>' + Array.apply(null, Array(24)).map(function(_, h) {
+          return '<option value="' + h + '"' + (h === hour ? ' selected' : '') + '>' + hourName(h) + '</option>';
+        }).join('') + '</select><button class="soft-lilac" style="min-height:46px;font-size:15px;text-shadow:none;box-shadow:none;" onclick="sendReportNow()">아침 요약 지금 받아 보기</button>')
     : '<input id="tg-token" type="text" placeholder="봇 토큰 붙여넣기" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">' +
       '<div class="err" id="tg-err"></div><button class="green" id="tg-btn" onclick="tgConnect()">연결하기</button>';
   if (html !== lastTg) { document.getElementById('tg-box').innerHTML = html; lastTg = html; } // 입력 중인 토큰이 지워지지 않게
@@ -1027,6 +1082,12 @@ function tgConnect() {
     renderAdmin(res.data); toast('연결했어요. 텔레그램을 확인해 주세요.');
   }).catch(function(){ btn.disabled = false; btn.textContent = '연결하기'; err.textContent = NET_ERR; });
 }
+function setReportHour() {
+  var h = document.getElementById('report-hour').value;
+  adminCall('adminSetReportHour', { hour: h }, h === 'off' ? '아침 요약을 껐어요.' : '매일 ' + hourName(Number(h)) + '에 보내 드려요.',
+    function(d){ d.reportHour = h === 'off' ? -1 : Number(h); });
+}
+function sendReportNow() { toast('보내는 중…'); adminCall('adminSendReport', {}, '보냈어요. 텔레그램을 확인해 주세요.'); }
 function tgTest() { toast('보내는 중…'); adminCall('adminTestTelegram', {}, '시험 알림을 보냈어요.'); }
 function tgOff() { if (confirm('텔레그램 알림을 끊을까요?')) adminCall('adminOffTelegram', {}, '연결을 끊었어요.', function(d){ d.telegram = {}; }); }
 
@@ -1212,6 +1273,7 @@ window.addEventListener('appinstalled', function() {
 });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});
 
+document.getElementById('report-btn').textContent = CONFIG.REPORT_TITLE;
 updateInstallUi();
 start();
 </script>
