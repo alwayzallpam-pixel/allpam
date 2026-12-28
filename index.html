@@ -276,6 +276,13 @@ function matchScore(query, name) {
   }
   return 0;
 }
+function teamLabel(team) {
+  // 팀 표기는 현재 팀원 닉네임으로 실시간 생성 (팀원이 바뀌면 자동 갱신)
+  var base = String(team || '').replace(/\([^)]*\)/g, '').trim();
+  var members = people.filter(function(p){ return p.team === team; })
+    .map(function(p){ return p.nickname; });
+  return base + '(' + members.join(', ') + ')';
+}
 function renderPeople() {
   var q = document.getElementById('search').value.trim();
   var list = people.map(function(p){ return { p:p, s:matchScore(q, p.nickname) }; })
@@ -284,7 +291,7 @@ function renderPeople() {
     .slice(0, q ? 30 : 0);
   document.getElementById('people').innerHTML = list.map(function(x) {
     return '<button class="person" onclick="pickPerson(\'' + x.p.id + '\')"><span>' +
-      esc(x.p.nickname) + '<small>' + esc(x.p.team) + '</small></span><span>›</span></button>';
+      esc(x.p.nickname) + '<small>' + esc(teamLabel(x.p.team)) + '</small></span><span>›</span></button>';
   }).join('');
   document.getElementById('no-result').classList.toggle('hidden', !(q && list.length === 0));
 }
