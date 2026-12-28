@@ -13,7 +13,7 @@
 
 var SPREADSHEET_ID = '1WVaPDX-QO3Fgona3ojDKNuhY5kbkLu-WGTKZW8Q4Oss';
 var TEAM_SIZE = 4;
-var AUTO_LEAVE_HOURS = 48;
+var AUTO_LEAVE_HOURS = 72;   // 3일 동안 체크가 없으면 자동 탈퇴
 var SEED_GRACE_DAYS = 7;      // 비밀번호를 만든 날부터 자동 탈퇴 유예
 var LEAVE_WAIT_HOURS = 12;   // '올팜그만하기'를 누른 뒤 자동으로 빠지기까지
 var TOKEN_DAYS = 180;
@@ -45,7 +45,7 @@ var PIN_TAB_HEADERS = ['방','닉네임','등록','입장코드 틀림','비밀�
 /* ================= 진입점 ================= */
 
 // 팀 구성이나 행 위치가 바뀌는 작업만 한 명씩 순서대로 처리. 로그인·체크 등은 기다리지 않고 동시에 처리
-var LOCK_ACTIONS = { register:true, adminApprove:true, adminReject:true, adminResetPin:true, adminDeleteMember:true };
+var LOCK_ACTIONS = { adminChangePassword:true, register:true, adminApprove:true, adminReject:true, adminResetPin:true, adminDeleteMember:true };
 var BUSY_MSG = '지금 접속이 많아요. 잠시 후 다시 해주세요.';
 
 function doPost(e) {
@@ -60,7 +60,9 @@ function doPost(e) {
       if (!l.tryLock(20000)) return json_({ ok:false, busy:true, error:BUSY_MSG });
       lock = l;
     }
-    return json_(fn(req));
+    var res = fn(req);
+    if (_c.notify) res.notify = true; // 화면이 응답을 받은 뒤 뒤에서 'notify'를 불러 텔레그램을 보냄 (응답이 느려지지 않게)
+    return json_(res);
   } catch (err) {
     return json_({ ok:false, error:String((err && err.message) || err) });
   } finally {
@@ -105,7 +107,7 @@ var ACTIONS = {
     if (!validPin_(req.pin)) return err_('비밀번호는 숫자 4자리예요.');
     clearFail_('code_' + m.id);
     m.graceUntil = new Date(Date.now() + SEED_GRACE_DAYS * 86400000).toISOString(); // 유예는 비밀번호를 만든 때부터
-    if (!setPin_(m, req.pin)) return err_('이미 비밀번호가 있어요. 비밀번호를 입력해 주세요.');
+    setPin_(m, req.pin);
     logEvent_(m.nickname, m.team, '비밀번호등록', '첫 등록');
     return loginResult_(m);
   },
@@ -124,8 +126,10 @@ var ACTIONS = {
   me: function(req) {                // 토큰 자동 로그인 + 내 팀 정보
     var m = memberByToken_(req.token);
     if (!m) return authErr_();
+    var team = teamView_(m);
     touch_(m);
-    return { ok:true, me:publicMe_(m), team:teamView_(m) };
+    renewSession_(req.token);
+    return { ok:true, me:publicMe_(m), team:team };
   },
   check: function(req) {             // 팀원 링크 눌렀어요
     var m = memberByToken_(req.token);
@@ -170,7 +174,7 @@ var ACTIONS = {
     if (!checkEntryCode_(req.entryCode)) { fail_('register'); return err_(CODE_ERR); }
     clearFail_('register');
     var nick = String(req.nickname || '').trim();
-    var link = String(req.link || '').trim();
+    var link = extractLink_(req.link);
     if (!nick || nick.length > 30) return err_('닉네임을 입력해 주세요.');
     if (/[<>"'`\\]/.test(nick) || /^[=+\-@]/.test(nick)) return err_('닉네임에 쓸 수 없는 기호가 있어요.');
     if (!validPin_(req.pin)) return err_('비밀번호는 숫자 4자리예요.');
@@ -210,11 +214,64 @@ var ACTIONS = {
   /* ---- 방장 ---- */
   adminLogin: function(req) {
     var e = checkAdmin_(req); if (e) return e;
-    return { ok:true, data:adminData_() };
+    return { ok:true, data:adminData_(), adminToken:newSession_(ADMIN_ID) };
   },
   adminData: function(req) {
     var e = checkAdmin_(req); if (e) return e;
+    var data = adminData_();
+    renewSession_(req.adminToken);
+    return { ok:true, data:data };
+  },
+  adminSetTelegram: function(req) {  // 봇 토큰 연결: 봇에게 [시작]을 누른 사람을 자동으로 찾음
+    var e = checkAdmin_(req); if (e) return e;
+    var token = String(req.botToken || '').trim();
+    if (!/^\d{6,}:[\w-]{30,}$/.test(token)) return err_('봇 토큰 모양이 아니에요. BotFather가 준 글자를 그대로 붙여 넣어 주세요.');
+    var me = tgCall_(token, 'getMe', {});
+    if (!me.ok) return err_('봇 토큰이 맞지 않아요. 다시 복사해 주세요.');
+    var bot = me.result.username, up = tgCall_(token, 'getUpdates', { limit:100 });
+    if (!up.ok) return err_('이 봇은 다른 프로그램에서 쓰고 있어요. 새 봇을 만들어 주세요.');
+    var chats = up.result.map(function(u){ return u.message && u.message.chat; })
+      .filter(function(c){ return c && c.type === 'private'; });
+    if (!chats.length) return { ok:false, bot:bot, error:'텔레그램에서 @' + bot + ' 을 열고 [시작]을 누른 뒤 다시 [연결하기]를 눌러 주세요.' };
+    var chat = chats[chats.length - 1], name = chat.first_name || chat.username || '';
+    var sent = tgSend_(token, String(chat.id), '✅ <b>갑자 올팜</b> 알림이 연결됐어요.', false);
+    if (!sent.ok) return err_('알림을 보내지 못했어요. 잠시 후 다시 해주세요.');
+    PropertiesService.getScriptProperties().setProperties({ TG_TOKEN:token, TG_CHAT:String(chat.id), TG_BOT:bot, TG_NAME:name,
+      TG_ROW:String(sheet_('이벤트기록', EVENT_HEADERS).getLastRow()), TG_ERR:'' });
     return { ok:true, data:adminData_() };
+  },
+  adminTestTelegram: function(req) {
+    var e = checkAdmin_(req); if (e) return e;
+    var p = PropertiesService.getScriptProperties();
+    if (!p.getProperty('TG_TOKEN')) return err_('먼저 텔레그램을 연결해 주세요.');
+    var r = tgSend_(p.getProperty('TG_TOKEN'), p.getProperty('TG_CHAT'), '🔔 시험 알림이에요. 잘 도착했어요!', false);
+    return r.ok ? { ok:true } : err_('보내지 못했어요. 텔레그램에서 봇을 차단했는지 확인해 주세요.');
+  },
+  adminOffTelegram: function(req) {
+    var e = checkAdmin_(req); if (e) return e;
+    var p = PropertiesService.getScriptProperties();
+    ['TG_TOKEN','TG_CHAT','TG_BOT','TG_NAME','TG_ROW','TG_ERR'].forEach(function(k){ p.deleteProperty(k); });
+    return { ok:true, data:adminData_() };
+  },
+  notify: function() { flushNotices_(); return { ok:true }; },
+  reportAbsent: function(req) {      // 팀원이 방장에게 미방문 팀원을 알림
+    var m = memberByToken_(req.token);
+    if (!m) return authErr_();
+    var t = findMember_(req.targetId);
+    if (!t || t.status !== '활동중' || t.team !== m.team || t.id === m.id) return err_('팀원을 찾을 수 없어요.');
+    var key = 'rep_' + m.id + '_' + t.id;
+    if (cacheGet_(key)) return err_('이미 알려 주셨어요. 방장이 확인할게요.');
+    var text = String(req.text || '').replace(/[\u0000-\u001f|]+/g, ' ').trim().slice(0, 200);
+    var days = {}, seen = {}, from = dayBefore_(6);
+    checks_().forEach(function(c) {
+      if (c.date < from) return;
+      days[c.date] = true;
+      if (c.actor === t.id) seen[c.date] = true;
+    });
+    logEvent_(m.nickname, m.team, '미방문알림', '대상: ' + t.nickname + ' | ' + (Object.keys(days).length
+      ? '최근 ' + Object.keys(days).length + '일 중 ' + Object.keys(seen).length + '일 체크' : '체크 기록 없음') + ' | ' + text);
+    cachePut_(key, '1', 21600);
+    return { ok:true };
   },
   adminApprove: function(req) {
     var e = checkAdmin_(req); if (e) return e;
@@ -295,8 +352,9 @@ var ACTIONS = {
     var salt = Utilities.getUuid();
     setSetting_('adminSalt', salt);
     setSetting_('adminHash', hash_(salt, pw));
+    deleteSessions_(ADMIN_ID); // 다른 기기의 방장 로그인은 모두 풀림
     logEvent_('방장', '', '방장비밀번호변경', '');
-    return { ok:true };
+    return { ok:true, adminToken:newSession_(ADMIN_ID) };
   }
 };
 
@@ -353,11 +411,12 @@ function autoLeaveCheck() {
   lock.waitLock(30000);
   try { resetCache_(); autoLeave_(); syncPinTab_(); }
   finally { SpreadsheetApp.flush(); if (_c.peopleDirty) cacheDel_('people'); lock.releaseLock(); }
+  flushNotices_();
 }
 
 /* ================= 핵심 규칙 ================= */
 
-/** 48시간 미체크 자동 탈퇴 (비밀번호 미등록자와 유예 기간 내 멤버는 제외) */
+/** 3일 미체크 자동 탈퇴 (비밀번호 미등록자와 유예 기간 내 멤버는 제외) */
 function autoLeave_() {
   var now = Date.now(), removed = false;
   activeMembers_().slice().forEach(function(m) {
@@ -375,7 +434,7 @@ function leaveAt_(m) {
   var t = m.leaveReq ? new Date(m.leaveReq).getTime() : NaN;
   return isNaN(t) ? null : new Date(t + LEAVE_WAIT_HOURS * 3600000);
 }
-/** 자동 탈퇴 시각. 비밀번호 미등록자는 null(자동 탈퇴 없음). 유예와 48시간 중 더 늦은 쪽 */
+/** 자동 탈퇴 시각. 비밀번호 미등록자는 null(자동 탈퇴 없음). 유예와 3일 중 더 늦은 쪽 */
 function deadline_(m) {
   if (!m.pinHash) return null;
   var from = m.lastCheck || m.joined;
@@ -494,6 +553,7 @@ function adminData_() {
     memberCount: activeMembers_().length,
     entryCodeSet: !!getSetting_('entryHash'),
     resetHour: resetHour_(),
+    telegram: telegramState_(),
     waiting: waiting_().map(function(w){
       return { id:w.id, nickname:w.nickname, status:w.status, leaveCount:w.leaveCount || 0 };
     }),
@@ -525,17 +585,12 @@ function hash_(salt, value) {
     salt + ':' + value, Utilities.Charset.UTF_8);
   return bytes.map(function(b){ return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('');
 }
-/** 비밀번호 저장. 그 사이 다른 사람이 먼저 만들었으면 false */
 function setPin_(m, pin) {
-  var cell = sheet_('팀원기록', MEMBER_HEADERS).getRange(m._row, M.PIN_HASH);
-  if (String(cell.getValue() || '')) return false;
   m.salt = Utilities.getUuid();
   m.pinHash = hash_(m.salt, String(pin));
   m.pinSet = '등록';
   if (!m.pinDate) m.pinDate = nowIso_();
   saveMember_(m, ['PIN_SET', 'PIN_DATE', 'PIN_HASH', 'SALT', 'GRACE_UNTIL']);
-  SpreadsheetApp.flush();
-  return String(cell.getValue()) === m.pinHash;
 }
 function verifyPin_(m, pin) { return !!m.pinHash && hash_(m.salt, String(pin || '')) === m.pinHash; }
 function checkEntryCode_(code) {
@@ -560,7 +615,13 @@ function normCode_(code) {
   return s.replace(/[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ]/g, '') || s.trim();
 }
 var CODE_ERR = '입장 코드가 맞지 않아요. 카톡방 공지에 있는 최신 코드를 넣어 주세요.';
+var ADMIN_ID = 'ADMIN'; // _세션 탭에서 방장 로그인을 구분하는 값
 function checkAdmin_(req) {
+  if (req.adminToken) {
+    var s = sessionByToken_(req.adminToken);
+    if (s && s.memberId === ADMIN_ID) return null;
+    return { ok:false, adminAuth:true, error:'방장 비밀번호를 다시 넣어 주세요.' };
+  }
   if (locked_('admin')) return err_('시도가 많아 잠시 잠겼어요. 10분 뒤 다시 해주세요.');
   var h = getSetting_('adminHash');
   if (!h || hash_(getSetting_('adminSalt'), String(req.password || '')) !== h) {
@@ -571,18 +632,33 @@ function checkAdmin_(req) {
   return null;
 }
 function loginResult_(m) {
+  var team = teamView_(m); // 읽기를 먼저 끝내고 저장은 한꺼번에 (응답이 빨라짐)
   m.score = (m.score || 0) + 1;
   m.lastActive = nowIso_();
   saveMember_(m, ['SCORE', 'LAST_ACTIVE']);
   clearFailRecord_(m);
-  var token = Utilities.getUuid() + Utilities.getUuid();
-  var exp = new Date(Date.now() + TOKEN_DAYS * 86400000).toISOString();
-  sheet_('_세션', SESSION_HEADERS).appendRow([hash_('token', token), m.id, exp]);
-  _c.sessions = null;
-  cachePut_('s_' + hash_('token', token), JSON.stringify([m.id, exp]), 21600);
-  return { ok:true, token:token, me:publicMe_(m), team:teamView_(m) };
+  return { ok:true, token:newSession_(m.id), me:publicMe_(m), team:team };
 }
-function memberByToken_(token) {
+function newSession_(memberId) {
+  var token = Utilities.getUuid() + Utilities.getUuid(), h = hash_('token', token);
+  var exp = new Date(Date.now() + TOKEN_DAYS * 86400000).toISOString();
+  sheet_('_세션', SESSION_HEADERS).appendRow([h, memberId, exp]);
+  _c.sessions = null;
+  cachePut_('s_' + h, JSON.stringify([memberId, exp]), 21600);
+  return token;
+}
+/** 계속 쓰는 사람은 로그인이 끊기지 않게 만료일을 다시 늘림 */
+function renewSession_(token) {
+  var s = sessionByToken_(token);
+  if (!s || new Date(s.expires).getTime() - Date.now() > (TOKEN_DAYS - 60) * 86400000) return;
+  var h = hash_('token', String(token)), row = sessions_().filter(function(x){ return x.tokenHash === h; })[0];
+  var sh = sheet_('_세션', SESSION_HEADERS);
+  if (!row || String(sh.getRange(row._row, 1).getValue()) !== h) return;
+  var exp = new Date(Date.now() + TOKEN_DAYS * 86400000).toISOString();
+  sh.getRange(row._row, 3).setValue(exp);
+  cachePut_('s_' + h, JSON.stringify([s.memberId, exp]), 21600);
+}
+function sessionByToken_(token) {
   if (!token) return null;
   var h = hash_('token', String(token));
   var hit = cacheGet_('s_' + h), s;
@@ -591,7 +667,11 @@ function memberByToken_(token) {
     s = sessions_().filter(function(x){ return x.tokenHash === h; })[0];
     if (s) cachePut_('s_' + h, JSON.stringify([s.memberId, s.expires]), 21600);
   }
-  if (!s || new Date(s.expires).getTime() < Date.now()) return null;
+  return s && new Date(s.expires).getTime() > Date.now() ? s : null;
+}
+function memberByToken_(token) {
+  var s = sessionByToken_(token);
+  if (!s || s.memberId === ADMIN_ID) return null;
   var m = findMember_(s.memberId);
   return (m && m.status === '활동중') ? m : null;
 }
@@ -619,6 +699,8 @@ function recordFail_(m, kind) {
   if (code) m.codeFail++; else m.pinFail++;
   m.lastFail = kstNow_(); m.failKind = kind;
   saveMember_(m, [code ? 'CODE_FAIL' : 'PIN_FAIL', 'LAST_FAIL', 'FAIL_KIND']);
+  var n = code ? m.codeFail : m.pinFail;
+  if (n % 5 === 0) logEvent_(m.nickname, m.team, '입장막힘', kind + ' ' + n + '번 틀림');
 }
 function clearFailRecord_(m) {
   if (!m.codeFail && !m.pinFail) return;
@@ -813,6 +895,15 @@ function roomOf_(team) {
 
 /* ================= 링크 검증 ================= */
 
+/** 붙여 넣은 글에서 올팜 링크만 꺼냄 (한글·설명 글은 버림) */
+function extractLink_(text) {
+  var s = String(text || '').trim();
+  var m = s.match(/(alwayzshop\.page\.link|go-alwayz\.ilevit\.com|link\.prod\.ilevit\.com)(\/[A-Za-z0-9\-._~%\/?=&+#:]+)/i);
+  if (!m) return s;
+  var path = m[2].replace(/[.,:]+$/, '');
+  try { if (/[ㄱ-힝]/.test(decodeURIComponent(path))) path = path.split(/[?#]/)[0]; } catch (e) { path = path.split(/[?#]/)[0]; }
+  return 'https://' + m[1].toLowerCase() + path;
+}
 function validateLink_(link) {
   if (!link || /\s/.test(link)) return '비료 링크를 붙여넣어 주세요.';
   var decoded = link;
@@ -902,10 +993,14 @@ function memberRow_(m) {
 /** 바뀐 칸만 저장 (동시에 저장해도 서로의 기록을 덮어쓰지 않게) */
 function saveMember_(m, cols) {
   var sh = sheet_('팀원기록', MEMBER_HEADERS), row = memberRow_(m);
-  cols.forEach(function(c) {
-    sh.getRange(m._row, M[c]).setValue(row[M[c] - 1]);
-    if (c === 'TEAM' || c === 'STATUS' || c === 'PIN_HASH') _c.peopleDirty = true;
-  });
+  if (cols.some(function(c){ return c === 'TEAM' || c === 'STATUS' || c === 'PIN_HASH'; })) _c.peopleDirty = true;
+  var nums = cols.map(function(c){ return M[c]; }).sort(function(a, b){ return a - b; });
+  for (var i = 0; i < nums.length; ) { // 붙어 있는 칸은 한 번에 저장
+    var j = i;
+    while (j + 1 < nums.length && nums[j + 1] === nums[j] + 1) j++;
+    sh.getRange(m._row, nums[i], 1, j - i + 1).setValues([row.slice(nums[i] - 1, nums[j])]);
+    i = j + 1;
+  }
 }
 function appendMember_(m) {
   var sh = sheet_('팀원기록', MEMBER_HEADERS);
@@ -1009,7 +1104,71 @@ function events_() {
              event:String(r[3] || ''), detail:String(r[4] || '') };
   }).filter(function(e){ return e.event; });
 }
+/* ================= 텔레그램 알림 ================= */
+/* 토큰은 코드에 적지 않고 방장 화면에서 연결하면 스크립트 속성에만 저장됨 */
+
+// 알림을 보낼 기록: [제목, 소리 여부]
+var NOTICES = {
+  '신규신청':['🌱 신규 신청', true], '매칭':['🤝 팀 매칭', false], '비밀번호등록':['✅ 첫 등록', false],
+  '그만하기요청':['⏳ 올팜그만하기 요청', true], '그만하기탈퇴':['👋 그만하기 완료', false], '자동탈퇴':['📴 3일 미체크 자동 탈퇴', false],
+  '팀합치기':['🔀 팀 합치기', false], '입장막힘':['🔐 입장에 막힌 사람', true], '미방문알림':['🔔 미방문 알림', true]
+};
+function tgCall_(token, method, payload) {
+  try {
+    var r = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/' + method,
+      { method:'post', contentType:'application/json', payload:JSON.stringify(payload), muteHttpExceptions:true });
+    return JSON.parse(r.getContentText());
+  } catch (e) { return { ok:false, description:'연결 실패' }; } // 주소에 토큰이 있어 오류 내용은 남기지 않음
+}
+function tgSend_(token, chat, html, silent) {
+  return tgCall_(token, 'sendMessage', { chat_id:chat, text:html, parse_mode:'HTML', disable_notification:!!silent, disable_web_page_preview:true });
+}
+function tgEsc_(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function telegramState_() {
+  var p = PropertiesService.getScriptProperties().getProperties();
+  return { on:!!p.TG_TOKEN, bot:p.TG_BOT || '', name:p.TG_NAME || '', error:p.TG_ERR || '' };
+}
+/** 아직 알리지 않은 기록을 모아 한 번에 보냄 */
+function flushNotices_() {
+  var props = PropertiesService.getScriptProperties(), p = props.getProperties();
+  if (!p.TG_TOKEN || !p.TG_CHAT) return;
+  var lock = LockService.getUserLock(); // 같은 알림이 두 번 가지 않게 (로그인 등 다른 작업과는 무관)
+  if (!lock.tryLock(5000)) return;
+  try {
+    var from = Number(props.getProperty('TG_ROW')) || 0;
+    var sh = sheet_('이벤트기록', EVENT_HEADERS), last = sh.getLastRow();
+    if (!from || from > last) { props.setProperty('TG_ROW', String(last)); return; }
+    if (last === from) return;
+    from = Math.max(from, last - 60);
+    var loud = false, list = sh.getRange(from + 1, 1, last - from, 5).getValues().filter(function(r){ return NOTICES[r[3]]; })
+      .map(function(r) { loud = loud || NOTICES[r[3]][1]; return noticeText_(r); });
+    var text = '', ok = true, send = function(){ if (text) { var r = tgSend_(p.TG_TOKEN, p.TG_CHAT, text, !loud); ok = ok && r.ok; text = ''; } };
+    list.forEach(function(t) { if (text.length + t.length > 3500) send(); text += (text ? '\n\n' : '') + t; });
+    send();
+    props.setProperties(ok ? { TG_ROW:String(last), TG_ERR:'' } : { TG_ERR:'알림을 보내지 못했어요. 봇을 차단했는지 확인해 주세요.' });
+  } finally { lock.releaseLock(); }
+}
+function noticeText_(r) {
+  var event = String(r[3]), detail = String(r[4] || ''), team = String(r[2] || '');
+  var where = team ? roomOf_(team) + ' · ' + team.replace(/\(.*$/, '').trim() : '';
+  var s = '<b>' + NOTICES[event][0] + '</b>\n';
+  if (event === '미방문알림') {
+    var d = detail.split(' | ');
+    return s + tgEsc_(d[0]) + '\n' + tgEsc_(d[1] || '') + '\n알린 사람: ' + tgEsc_(r[1]) + (where ? ' (' + tgEsc_(where) + ')' : '') +
+      (d[2] ? '\n💬 ' + tgEsc_(d[2]) : '');
+  }
+  s += '닉네임: ' + tgEsc_(r[1]) + (where ? '\n팀: ' + tgEsc_(where) : '');
+  if (event === '그만하기요청') s += '\n12시간 뒤 자동으로 빠져요. 되돌리려면 방장 화면에서 [복구]';
+  else if (detail && event !== '비밀번호등록') s += '\n' + tgEsc_(detail);
+  return s;
+}
+/** 오늘(초기화 시각 기준)부터 n일 전 날짜 */
+function dayBefore_(n) {
+  return Utilities.formatDate(new Date(Date.now() - resetHour_() * 3600000 - n * 86400000), 'Asia/Seoul', 'yyyy-MM-dd');
+}
+
 function logEvent_(nickname, team, event, detail) {
+  if (NOTICES[event]) _c.notify = true;
   sheet_('이벤트기록', EVENT_HEADERS).appendRow([nowIso_(), nickname, team, event, detail || '']);
 }
 
