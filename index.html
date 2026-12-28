@@ -126,11 +126,8 @@
     filter:drop-shadow(0 4px 5px rgba(120,80,0,.3)); }
   #pin-title { font-weight:900; font-size:clamp(20px,6vw,25px); text-align:center; color:#173d1e;
     margin:6px 0 4px; }
-  /* 처음 비밀번호를 만드는 경우(입장 코드 입력칸이 보일 때) 제목 완성 */
-  .card:has(#entry-code:not(.hidden)) #pin-title::after { content:' 님, 본인 비밀번호 만들기'; }
-  .card:has(#entry-code.hidden) #pin-title::after { content:' 님, 비밀번호 입력'; }
-  .card:has(#entry-code.hidden) label[for="entry-code"] { display:none; }
   #pin-hint { font-size:15px; font-weight:700; color:#3f5c42; margin-bottom:6px; }
+  .pin-mask { -webkit-text-security:disc; } /* 휴대폰에 저장된 다른 비밀번호가 자동으로 채워지지 않게 */
   #pin, #reg-pin { text-align:center; letter-spacing:8px; font-size:20px; font-weight:800; }
   #entry-code { text-align:center; font-weight:700; }
   .back-link { background:none; box-shadow:none; color:#178a3c; text-shadow:none;
@@ -206,11 +203,11 @@
       <div class="lock-icon">🔒</div>
       <div id="pin-title"></div>
       <div id="pin-hint" class="hint"></div>
-      <label class="field" for="entry-code">📢 방장 공지 입장 코드</label>
+      <label class="field" for="entry-code" id="entry-label">📢 방장 공지 입장 코드</label>
       <input id="entry-code" class="hidden" type="text" placeholder="카카오톡방 공지에 있는 코드"
-        autocomplete="off" autocapitalize="off">
-      <label class="field" for="pin">비밀번호 숫자 4자리</label>
-      <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="····"
+        autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label class="field" for="pin" id="pin-label">비밀번호 숫자 4자리</label>
+      <input id="pin" class="pin-mask" type="text" inputmode="numeric" maxlength="4" placeholder="····"
         autocomplete="off">
       <div class="err" id="pin-err"></div>
       <button class="green" id="pin-btn" onclick="submitPin()">들어가기</button>
@@ -245,7 +242,7 @@
       <label class="field" for="reg-link">비료 링크</label>
       <input id="reg-link" type="url" placeholder="비료 링크 붙여넣기" autocomplete="off" autocapitalize="off">
       <label class="field" for="reg-pin">비밀번호 숫자 4자리</label>
-      <input id="reg-pin" type="password" inputmode="numeric" maxlength="4" placeholder="····">
+      <input id="reg-pin" class="pin-mask" type="text" inputmode="numeric" maxlength="4" placeholder="····" autocomplete="off">
       <label class="field" for="reg-entry">📢 방장 공지 입장 코드</label>
       <input id="reg-entry" type="text" placeholder="카카오톡방 공지에 있는 코드" autocomplete="off" autocapitalize="off">
       <div class="err" id="reg-err"></div>
@@ -365,17 +362,36 @@ function setToken(t) { mem.token = t; try { localStorage.setItem('olpam_token', 
 
 function api(action, data, keepalive) {
   data = data || {}; data.action = action;
+  var stop = window.AbortController ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (stop) stop.abort(); }, 25000); // 응답이 없으면 멈춰 있지 않게
   return fetch(CONFIG.API_URL, {
+    signal: stop ? stop.signal : undefined,
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // preflight 방지
     keepalive: !!keepalive, // 올웨이즈 앱으로 넘어가도 전송이 끊기지 않게
     body: JSON.stringify(data)
-  }).then(function(r){ return r.json(); });
+  }).then(function(r){ return r.json(); })
+    .then(function(res){ clearTimeout(timer); return res; }, function(e){ clearTimeout(timer); throw e; });
 }
+/** 접속이 몰리거나 연결이 끊기면 자동으로 다시 시도 (모두 3번). 오래 걸리면 버튼에 알려 줌 */
+function apiRetry(action, data, btn) {
+  var tries = 0, slow = setTimeout(function(){ btn.textContent = '접속이 많아요. 잠시만요…'; }, 5000);
+  function run() {
+    tries++;
+    return api(action, data).then(function(res) { if (res.busy) throw new Error(res.error); return res; })
+      .catch(function(e) {
+        if (tries >= 3) throw e;
+        return new Promise(function(ok){ setTimeout(ok, 1000 * tries + Math.random() * 1500); }).then(run);
+      });
+  }
+  return run().then(function(res){ clearTimeout(slow); return res; }, function(e){ clearTimeout(slow); throw e; });
+}
+function digits(id) { return document.getElementById(id).value.normalize('NFKC').replace(/\D/g, ''); }
 function show(id) {
   ['view-home','view-pin','view-team','view-register','view-done','view-admin-login','view-admin']
     .forEach(function(v){ document.getElementById(v).classList.toggle('hidden', v !== id); });
   window.scrollTo(0, 0);
+  if (id === 'view-home' && Date.now() - peopleAt > 20000) loadPeople(); // 오래 열어 둔 화면이면 목록을 새로 받음
 }
 function isShown(id) { return !document.getElementById(id).classList.contains('hidden'); }
 function openModal(id) {
@@ -449,36 +465,57 @@ function renderPeople() {
 }
 document.getElementById('search').addEventListener('input', renderPeople);
 
-function loadPeople() {
+var peopleAt = 0;
+function loadPeople(again) {
+  peopleAt = Date.now();
   api('listPeople').then(function(res) {
-    if (res.ok) { people = res.people; store('olpam_people', people); renderPeople(); }
-  }).catch(function(){});
+    if (!res.ok) throw 0;
+    people = res.people; store('olpam_people', people); renderPeople(); syncSelected();
+  }).catch(function(){
+    peopleAt = 0;
+    if (!again) setTimeout(function(){ loadPeople(true); }, 2500);
+  });
+}
+/** 비밀번호 화면이 열려 있는 동안 등록·초기화된 경우 알맞은 화면으로 바꿈 */
+function syncSelected() {
+  if (!selected || !isShown('view-pin') || document.getElementById('pin-btn').disabled) return;
+  var now = people.filter(function(p){ return p.id === selected.id; })[0];
+  if (!now) return;
+  var changed = !!now.pinSet !== !!selected.pinSet;
+  selected = now;
+  if (changed) setPinView();
 }
 
 /* ---- 로그인 ---- */
 function pickPerson(id) {
   selected = people.filter(function(p){ return p.id === id; })[0];
   if (!selected) return;
-  document.getElementById('pin-title').textContent = selected.nickname;
   document.getElementById('pin-err').textContent = '';
   document.getElementById('pin').value = '';
+  setPinView();
+  show('view-pin');
+  if (Date.now() - peopleAt > 5000) loadPeople();
+}
+function setPinView() {
   var isNew = !selected.pinSet;
+  document.getElementById('pin-title').textContent = selected.nickname + ' 님, ' + (isNew ? '본인 비밀번호 만들기' : '비밀번호 입력');
   document.getElementById('entry-code').classList.toggle('hidden', !isNew);
+  document.getElementById('entry-label').classList.toggle('hidden', !isNew);
+  document.getElementById('pin-label').textContent = isNew ? '새로 만들 비밀번호 숫자 4자리' : '비밀번호 숫자 4자리';
   document.getElementById('pin-hint').textContent = isNew
     ? '처음 한 번만 비밀번호를 만들면 다음부터 자동으로 들어갑니다.'
     : '비밀번호를 입력해 주세요.';
   document.getElementById('pin-btn').textContent = isNew ? '비밀번호 만들고 들어가기' : '들어가기';
-  show('view-pin');
 }
 function submitPin() {
-  var pin = document.getElementById('pin').value.trim();
+  var pin = digits('pin'), code = document.getElementById('entry-code').value.trim();
   var err = document.getElementById('pin-err');
+  if (!selected.pinSet && !code) { err.textContent = '카톡방 공지에 있는 입장 코드를 넣어 주세요.'; return; }
   if (!/^\d{4}$/.test(pin)) { err.textContent = '비밀번호는 숫자 4자리예요.'; return; }
   var btn = document.getElementById('pin-btn'), label = btn.textContent;
   btn.disabled = true; btn.textContent = '들어가는 중…'; err.textContent = '';
   var action = selected.pinSet ? 'loginPin' : 'claimPin';
-  api(action, { memberId: selected.id, pin: pin,
-                entryCode: document.getElementById('entry-code').value.trim() })
+  apiRetry(action, { memberId: selected.id, pin: pin, entryCode: code }, btn)
     .then(function(res) {
       btn.disabled = false; btn.textContent = label;
       if (!res.ok) {
@@ -681,14 +718,14 @@ function submitRegister() {
   var link = document.getElementById('reg-link').value.trim();
   if (!document.getElementById('reg-nick').value.trim()) { err.textContent = '닉네임을 입력해 주세요.'; return; }
   if (!LINK_RE.test(link)) { err.textContent = LINK_ERR; return; }
-  if (!/^\d{4}$/.test(document.getElementById('reg-pin').value.trim())) { err.textContent = '비밀번호는 숫자 4자리예요.'; return; }
+  if (!/^\d{4}$/.test(digits('reg-pin'))) { err.textContent = '비밀번호는 숫자 4자리예요.'; return; }
   btn.disabled = true; btn.textContent = '신청하는 중…'; err.textContent = '';
-  api('register', {
+  apiRetry('register', {
     nickname: document.getElementById('reg-nick').value.trim(),
     link: link,
-    pin: document.getElementById('reg-pin').value.trim(),
+    pin: digits('reg-pin'),
     entryCode: document.getElementById('reg-entry').value.trim()
-  }).then(function(res) {
+  }, btn).then(function(res) {
     btn.disabled = false; btn.textContent = '신청하기';
     if (!res.ok) { document.getElementById('reg-err').textContent = res.error; return; }
     document.getElementById('done-detail').textContent = res.matched
