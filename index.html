@@ -84,7 +84,7 @@
   .mate { border:2px solid #e0efda; border-radius:20px; padding:14px; margin:12px 0; background:#fcfffa;
     box-shadow:0 3px 10px rgba(0,70,35,.07); }
   /* 팀원이 오늘 내 링크를 눌렀는지 (닉네임 옆 작은 버튼) */
-  .chip { width:auto; min-height:34px; margin:0; padding:0 13px; font-size:13.5px; font-weight:900;
+  .chip { width:auto; min-height:32px; margin:0; padding:0 11px; font-size:13.5px; font-weight:900;
     flex:0 0 auto; white-space:nowrap; text-shadow:none; box-shadow:none; letter-spacing:-.2px; }
   .chip:active { transform:none; box-shadow:none; opacity:.7; }
   .chip.done { background:#dff5df; color:#137033; border:1.5px solid #8fd29a; }
@@ -104,7 +104,7 @@
   .press.pressed .state { background:#1f9a42; color:#fff; }
   .mate .name > span { min-width:0; overflow-wrap:anywhere; }
   .mate .name { font-size:18px; font-weight:900; color:#173d1e; display:flex;
-    justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px; }
+    justify-content:flex-start; align-items:center; gap:8px; margin-bottom:4px; }
   .err { color:#c62828; font-size:14px; font-weight:700; min-height:18px; text-align:center; }
   .hint { font-size:14px; color:#4d6650; text-align:center; }
   .hidden { display:none !important; }
@@ -138,6 +138,21 @@
   .back-link:active { transform:none; box-shadow:none; }
   .team-title { font-weight:900; font-size:20px; text-align:center; color:#173d1e; }
   .big-emoji { font-size:52px; text-align:center; line-height:1.2; }
+  /* 팀 화면 아래 작은 버튼 두 개 */
+  .pair { display:flex; gap:9px; margin:2px 0 8px; }
+  .pair button { flex:1 1 0; min-width:0; min-height:46px; margin:0; padding:0 8px; font-size:14.5px; font-weight:800;
+    white-space:nowrap; text-shadow:none; box-shadow:0 2px 6px rgba(0,60,30,.08); }
+  .pair button:active { transform:translateY(1px); box-shadow:none; }
+  .soft-rose { background:#ffeceb; color:#a8433f; border:1.5px solid #f6cbc8; }
+  .soft-lilac { background:#eeecff; color:#5148a0; border:1.5px solid #d3cef6; }
+  .leave-note { background:#fff6e6; border:1.5px solid #f7dcae; color:#7c4d08; border-radius:16px; padding:11px 14px;
+    margin:0 0 10px; font-size:14.5px; font-weight:700; line-height:1.5; text-align:center; }
+  .leave-note a { color:#7c4d08; }
+  .team-box { margin:12px 0 18px; }
+  .team-box .team-name { font-size:14.5px; font-weight:800; color:#173d1e; line-height:1.4; }
+  .room-tag { display:inline-block; padding:1px 8px; margin-right:6px; border-radius:999px; font-size:12px; font-weight:800;
+    background:#e4f1ff; color:#1f559c; }
+  .hit { background:#fff0a8; border-radius:5px; padding:0 3px; }
   .install-link { background:none; box-shadow:none; color:#2f6b3f; text-shadow:none; min-height:46px;
     font-size:15px; font-weight:800; border:1.5px solid rgba(47,107,63,.35); }
   .install-link:active { transform:none; box-shadow:none; }
@@ -213,8 +228,11 @@
       <button class="yellow" onclick="window.open('https://alwayzshop.page.link/qXXmVsws8Fe9iNmu9','_blank')">🎁 QR선물 받기</button>
       <div id="mates"></div>
     </div>
-    <button class="gray" id="leave-btn" onclick="requestLeave()">이제 그만하기</button>
-    <button class="gray" onclick="logout()">다른 사람으로 바꾸기</button>
+    <div class="leave-note hidden" id="leave-note"></div>
+    <div class="pair">
+      <button class="soft-rose" id="leave-btn" onclick="openModal('leave-modal')">올팜그만하기</button>
+      <button class="soft-lilac" onclick="logout()">다른 사람으로 바꾸기</button>
+    </div>
     <button class="install-link hidden" id="install-btn" onclick="openInstall()">📱 바탕화면 설치하기</button>
   </section>
 
@@ -262,6 +280,14 @@
   <section id="view-admin" class="hidden admin">
     <div class="card" id="admin-body"></div>
     <div class="card">
+      <h3 style="margin-top:0;">팀 보기</h3>
+      <select id="room" aria-label="방 고르기" onchange="renderTeams()"></select>
+      <input id="team-search" type="search" placeholder="이름 검색 (초성 가능)" autocomplete="off" autocapitalize="off"
+        autocorrect="off" oninput="renderTeams()">
+      <div id="admin-teams"></div>
+    </div>
+    <div class="card" id="admin-logs"></div>
+    <div class="card">
       <h3>입장 코드 설정</h3>
       <input id="new-entry" type="text" placeholder="새 입장 코드" autocomplete="off">
       <button class="green" onclick="adminSetEntry()">입장 코드 저장</button>
@@ -284,6 +310,16 @@
     <div class="done-title">팀원이 변경되었어요</div>
     <div class="hint">새 팀원들과 비료 링크를 눌러주세요.</div>
     <button class="green" onclick="ackTeamChanged()">확인</button>
+  </div>
+</div>
+
+<!-- 그만하기 확인 -->
+<div id="leave-modal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="done-title">올팜을 그만할까요?</div>
+    <div class="hint">12시간 뒤 자동으로 빠집니다.<br>그 전에 방장에게 알리면 복구할 수 있어요.</div>
+    <button class="soft-rose" style="box-shadow:none;text-shadow:none;margin-top:16px;" onclick="requestLeave()">그만하기</button>
+    <button class="back-link" onclick="closeModal('leave-modal')">취소</button>
   </div>
 </div>
 
@@ -542,9 +578,16 @@ function renderTeam(me, team) {
   document.getElementById('team-name').textContent = me.nickname + ' 님의 팀';
   document.getElementById('team-summary').textContent =
     '오늘 내 링크를 누른 팀원 ' + pressedMe + '/' + team.mates.length;
-  var leaveBtn = document.getElementById('leave-btn'), asked = team.leaveRequested || leaving;
-  leaveBtn.textContent = asked ? '그만하기 요청됨 (방장 확인 중)' : '이제 그만하기';
-  leaveBtn.disabled = !!asked;
+  var asked = !!(team.leaveRequested || leaving), note = document.getElementById('leave-note');
+  var leaveBtn = document.getElementById('leave-btn');
+  leaveBtn.textContent = asked ? '그만하기 예정' : '올팜그만하기';
+  leaveBtn.disabled = asked;
+  note.classList.toggle('hidden', !asked);
+  if (asked) {
+    left.textContent = '';
+    note.innerHTML = '⏳ <strong>' + leaveIn(team.leaveAt || leaving) + '</strong> 자동으로 빠집니다.<br>' +
+      '되돌리려면 그 전에 <a href="https://open.kakao.com/o/shFPLtBf">방장에게 알려 주세요</a>.';
+  }
   if (!isShown('view-team')) show('view-team');
   if (!team.teamChanged) acked = false;
   else if (!acked) openModal('modal');
@@ -616,15 +659,19 @@ function ackTeamChanged() {
   closeModal('modal');
   api('ackTeamChanged', { token: getToken() }, true).catch(function(){ acked = false; });
 }
+/** 빠지기까지 남은 시간 표시 */
+function leaveIn(at) {
+  var h = Math.ceil((new Date(at) - Date.now()) / 3600000);
+  return h > 0 ? h + '시간 뒤' : '곧';
+}
 function requestLeave() {
-  if (!confirm('정말 그만하시겠어요? 방장 확인 후 팀에서 빠집니다.')) return;
-  leaving = true; renderTeam(curMe, curTeam);
+  closeModal('leave-modal');
+  leaving = new Date(Date.now() + 12 * 3600000).toISOString(); renderTeam(curMe, curTeam);
   function undo(msg) { leaving = false; renderTeam(curMe, curTeam); toast(msg); }
   api('requestLeave', { token: getToken() }, true).then(function(res) {
     if (res.auth) { goHomeSignedOut(); return; }
     if (!res.ok) { undo(res.error); return; }
-    leaving = false; curTeam.leaveRequested = true; renderTeam(curMe, curTeam);
-    toast('요청했어요.');
+    leaving = false; renderTeam(res.me, res.team);
   }).catch(function(){ undo(NET_ERR); });
 }
 
@@ -663,6 +710,7 @@ function adminLogin() {
     done();
     if (!res.ok) { err.textContent = res.error; return; }
     document.getElementById('admin-pw').value = '';
+    document.getElementById('room').value = '01'; document.getElementById('team-search').value = '';
     renderAdmin(res.data); show('view-admin');
   }).catch(function(){ done(); err.textContent = NET_ERR; });
 }
@@ -675,12 +723,17 @@ function adminRefresh() {
   }).catch(function(){ toast(NET_ERR); });
 }
 function renderAdmin(d) {
-  adminD = d;
+  adminD = d; d.leaving = d.leaving || [];
   adminNames = {};
   if (d.resetHour != null && document.activeElement !== document.getElementById('reset-hour'))
     document.getElementById('reset-hour').value = String(d.resetHour);
   var html = '<div class="summary">팀 ' + d.teamCount + '개 · 팀원 ' + d.memberCount + '명</div>';
   if (!d.entryCodeSet) html += '<div class="err">입장 코드를 먼저 정해 주세요. (아래에서 설정)</div>';
+  if (d.leaving.length) html += '<h3>그만하기 예정</h3>' + d.leaving.map(function(m) {
+      return '<div class="row"><span>' + esc(m.nickname) + ' · <b>' + (m.leaveAt ? leaveIn(m.leaveAt) : '12시간 뒤') + ' 빠짐</b><br>' +
+        '<small>' + esc(m.team) + '</small></span>' +
+        '<span><button class="green" onclick="adminRestore(\'' + esc(m.id) + '\')">복구</button></span></div>';
+    }).join('');
   html += '<h3>승인 대기</h3>' + (d.waiting.filter(function(w){ return w.status === '승인대기'; })
     .map(function(w) {
       return '<div class="row"><span>' + esc(w.nickname) + ' (재등록 ' + w.leaveCount + '회)</span>' +
@@ -696,25 +749,61 @@ function renderAdmin(d) {
   html += '<h3>빈자리</h3>' + (d.vacancies.map(function(v) {
       return '<div class="row"><span>' + esc(v.team) + '</span><span>' + v.count + '/4</span></div>';
     }).join('') || '<div class="hint">없음</div>');
-  html += '<h3>전체 팀</h3>' + d.teams.map(function(t) {
-    return '<div style="margin:10px 0;"><b>' + esc(t.name) + '</b> (' + t.members.length + '/4)' +
-      t.members.map(function(m) {
-        adminNames[m.id] = m.nickname;
-        return '<div class="row"><span>' + esc(m.nickname) +
-          (m.pinSet ? '' : ' · 비번 미등록') + (m.leaveReq ? ' · <b>그만하기 요청</b>' : '') + '</span>' +
-          '<span><button class="yellow" onclick="adminResetPin(\'' + m.id + '\')">비번 초기화</button> ' +
-          '<button class="orange" onclick="adminDelete(\'' + esc(m.id) + '\')">삭제</button></span></div>';
-      }).join('') + '</div>';
-  }).join('');
-  html += '<h3>자동 탈퇴 내역</h3>' + (d.autoLeaveLog.map(function(e) {
-      return '<div class="row"><span>' + esc(e.nickname) + ' · ' + esc(e.team) + '</span><span>' +
+  document.getElementById('admin-body').innerHTML = html;
+  renderTeams();
+  html = '<h3 style="margin-top:0;">자동 탈퇴 내역</h3>' + (d.autoLeaveLog.map(function(e) {
+      return '<div class="row"><span>' + esc(e.nickname) + (e.event === '그만하기탈퇴' ? ' (그만하기)' : '') + ' · ' + esc(e.team) + '</span><span>' +
         esc(String(e.at).slice(0, 10)) + '</span></div>';
     }).join('') || '<div class="hint">없음</div>');
   html += '<h3>최근 기록</h3>' + d.events.slice(0, 50).map(function(e) {
     return '<div class="row"><span>' + esc(e.event) + ' · ' + esc(e.nickname) + '</span><span>' +
       esc(String(e.at).slice(0, 10)) + '</span></div>';
   }).join('');
-  document.getElementById('admin-body').innerHTML = html;
+  document.getElementById('admin-logs').innerHTML = html;
+}
+
+/* ---- 방별 팀 보기 ---- */
+var ROOMS = ['01', '02', 'A', 'V', 'K', 'S', 'C'];
+// 팀 이름에 방 표시가 없거나 다른 팀
+var ROOM_FIX = [['올팜 07팀(소다', '01'], ['올팜 02팀(올팜칭구', '02'], ['올팜 03팀(Yemin', 'C']];
+function roomName(r) { return r === 'all' ? '전체팀' : r === 'etc' ? '기타' : r + (/\d/.test(r) ? '번방' : '방'); }
+/** 팀 이름에서 방 찾기: 괄호 속 닉네임은 빼고 '2번방', '01+', 'A+', 'K방' 같은 표시를 봄 */
+function roomOf(team) {
+  for (var i = 0; i < ROOM_FIX.length; i++) if (team.indexOf(ROOM_FIX[i][0]) === 0) return ROOM_FIX[i][1];
+  var out = team.replace(/\([^)]*\)/g, ' ( ').replace(/올팜/g, ' ');
+  var m = out.match(/0?([12])\s*번방/) || out.match(/\(\s*0([12])\s*\+/);
+  if (m) return '0' + m[1];
+  m = out.match(/(?:^|[^A-Za-z])([AVKSC])(?![A-Za-z])/i);
+  return m ? m[1].toUpperCase() : 'etc';
+}
+/** 고른 방의 팀만 보여 줌. 이름을 검색하면 모든 방에서 그 사람이 있는 팀만 */
+function renderTeams() {
+  if (!adminD) return;
+  var sel = document.getElementById('room'), room = sel.value || '01', count = { all: adminD.teams.length };
+  adminD.teams.forEach(function(t){ t.room = roomOf(t.name); count[t.room] = (count[t.room] || 0) + 1; });
+  sel.innerHTML = ['all'].concat(ROOMS, count.etc ? ['etc'] : []).map(function(r) {
+    return '<option value="' + r + '">' + roomName(r) + ' (' + (count[r] || 0) + '팀)</option>';
+  }).join('');
+  sel.value = room;
+  if (sel.selectedIndex < 0) sel.value = room = 'all';
+  var q = document.getElementById('team-search').value.trim();
+  var list = adminD.teams.filter(function(t) {
+    return q ? t.members.some(function(m){ return matchScore(q, m.nickname) > 0; }) : room === 'all' || t.room === room;
+  });
+  document.getElementById('admin-teams').innerHTML = list.map(function(t) {
+    return '<div class="team-box"><div class="team-name"><span class="room-tag">' + roomName(t.room) + '</span>' +
+      esc(t.name) + ' (' + t.members.length + '/4)</div>' +
+      t.members.map(function(m) {
+        adminNames[m.id] = m.nickname;
+        var hit = q && matchScore(q, m.nickname) > 0;
+        return '<div class="row"><span>' + (hit ? '<b class="hit">' + esc(m.nickname) + '</b>' : esc(m.nickname)) +
+          (m.pinSet ? '' : ' · 비번 미등록') + (m.leaveReq ? ' · <b>그만하기 예정</b>' : '') + '</span>' +
+          '<span style="flex:0 0 auto;">' + (m.leaveReq
+            ? '<button class="green" onclick="adminRestore(\'' + esc(m.id) + '\')">복구</button> '
+            : '<button class="yellow" onclick="adminResetPin(\'' + esc(m.id) + '\')">비번 초기화</button> ') +
+          '<button class="orange" onclick="adminDelete(\'' + esc(m.id) + '\')">삭제</button></span></div>';
+      }).join('') + '</div>';
+  }).join('') || '<div class="hint" style="padding:14px 0;">' + (q ? '검색 결과 없음' : '이 방에는 팀이 없어요') + '</div>';
 }
 /** 화면을 먼저 바꾸고(change) 서버에는 뒤에서 저장. 실패하면 되돌림 */
 function adminCall(action, extra, okMsg, change) {
@@ -744,11 +833,18 @@ function adminResetPin(id) {
 }
 function adminDelete(id) {
   if (confirm((adminNames[id] || '') + ' 님을 삭제할까요?')) adminCall('adminDeleteMember', { memberId: id }, '삭제했어요.', function(d) {
+    d.leaving = d.leaving.filter(function(m){ return m.id !== id; });
     d.teams.forEach(function(t){
       var n = t.members.length;
       t.members = t.members.filter(function(m){ return m.id !== id; });
       d.memberCount -= n - t.members.length;
     });
+  });
+}
+function adminRestore(id) {
+  adminCall('adminRestoreMember', { memberId: id }, '복구했어요.', function(d) {
+    d.leaving = d.leaving.filter(function(m){ return m.id !== id; });
+    d.teams.forEach(function(t){ t.members.forEach(function(m){ if (m.id === id) m.leaveReq = false; }); });
   });
 }
 function adminSetEntry() {

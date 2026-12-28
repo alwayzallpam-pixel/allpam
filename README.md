@@ -15,7 +15,7 @@ GitHub Pages(화면) + Google Apps Script(서버) + Google Sheets(DB) 구조. �
 1. 구글 시트 `올팜팀원전용` 열기 → 확장 프로그램 → Apps Script
 2. `Code.gs` 내용 전체를 붙여넣고 저장
 3. 함수 선택에서 `setup` 실행 (권한 승인) — 탭 생성 + 초기 팀 시딩 + 방장 임시 비밀번호 생성(실행 로그에 1회 표시)
-4. 함수 선택에서 `installTrigger` 실행 — 1시간마다 자동 탈퇴 검사
+4. 함수 선택에서 `installTrigger` 실행 — 10분마다 자동 탈퇴 검사
 5. 배포 → 새 배포 → 웹 앱
    - 실행 계정: 나
    - 액세스 권한: 모든 사용자
@@ -35,6 +35,7 @@ GitHub Pages(화면) + Google Apps Script(서버) + Google Sheets(DB) 구조. �
 - 구글 시트 공유 설정은 본인만 보기로 유지 (비밀번호 원문은 저장되지 않지만 팀원 링크가 있음)
 
 ## 규칙 요약
+- 올팜그만하기: 누르면 12시간 뒤 자동으로 빠짐, 그 전에는 방장 화면에서 복구 가능
 - 하루 기준은 새벽 4시 (방장 화면 → 하루 초기화 시간에서 변경)
 - 등록 가능한 링크: alwayzshop.page.link / go-alwayz.ilevit.com / link.prod.ilevit.com
 - 개인 비밀번호 4자리 (처음 만들 때 입장 코드 필요), 같은 폰 자동 로그인 180일

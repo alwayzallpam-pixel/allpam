@@ -6,7 +6,7 @@
  *       배포 > 새 배포 > 웹 앱 / 실행: 나 / 액세스: 모든 사용자
  *       발급된 웹앱 URL을 index.html 의 CONFIG.API_URL 에 입력
  * 최초 1회: setup() 실행 (탭/헤더 생성 + 시트에 이미 있는 팀원 행 활성화)
- * 자동 탈퇴: installTrigger() 실행 (1시간마다 autoLeaveCheck)
+ * 자동 탈퇴: installTrigger() 실행 (10분마다 autoLeaveCheck)
  * 초기 데이터는 코드에 없음. '팀원기록' 탭의 팀/닉네임/비료링크 행을 읽어 활성화한다.
  */
 
@@ -14,6 +14,7 @@ var SPREADSHEET_ID = '1WVaPDX-QO3Fgona3ojDKNuhY5kbkLu-WGTKZW8Q4Oss';
 var TEAM_SIZE = 4;
 var AUTO_LEAVE_HOURS = 48;
 var SEED_GRACE_DAYS = 7;      // 비밀번호를 만든 날부터 자동 탈퇴 유예
+var LEAVE_WAIT_HOURS = 12;   // '올팜그만하기'를 누른 뒤 자동으로 빠지기까지
 var TOKEN_DAYS = 180;
 var REJOIN_APPROVAL_LIMIT = 3;
 var DEFAULT_RESET_HOUR = 4;   // 하루가 바뀌는 시각(한국 시간). 방장 화면에서 변경
@@ -135,10 +136,12 @@ var ACTIONS = {
   requestLeave: function(req) {
     var m = memberByToken_(req.token);
     if (!m) return authErr_();
-    m.leaveReq = 'Y';
-    saveMember_(m);
-    logEvent_(m.nickname, m.team, '그만하기요청', '');
-    return { ok:true };
+    if (!leaveAt_(m)) { // 이미 요청했으면 처음 시각을 그대로 유지
+      m.leaveReq = nowIso_();
+      saveMember_(m);
+      logEvent_(m.nickname, m.team, '그만하기요청', LEAVE_WAIT_HOURS + '시간 뒤 자동 처리');
+    }
+    return { ok:true, me:publicMe_(m), team:teamView_(m) };
   },
   register: function(req) {          // 신규 신청 -> 즉시 자동 매칭 시도 (입장 코드 필요)
     if (locked_('register')) return err_('시도가 많아 잠시 잠겼어요. 10분 뒤 다시 해주세요.');
@@ -223,6 +226,17 @@ var ACTIONS = {
     rebalance_();
     return { ok:true, data:adminData_() };
   },
+  adminRestoreMember: function(req) { // 그만하기 요청 취소 (12시간이 지나기 전)
+    var e = checkAdmin_(req); if (e) return e;
+    var m = findMember_(req.memberId);
+    if (!m || m.status !== '활동중') return err_('이미 팀에서 빠졌어요.');
+    if (m.leaveReq) {
+      m.leaveReq = '';
+      saveMember_(m);
+      logEvent_(m.nickname, m.team, '그만하기복구', '방장');
+    }
+    return { ok:true, data:adminData_() };
+  },
   adminSetEntryCode: function(req) {
     var e = checkAdmin_(req); if (e) return e;
     var code = String(req.entryCode || '').trim();
@@ -292,15 +306,15 @@ function setup() {
   Logger.log(activated + '명 활성화 완료 (이미 활성화된 행은 건너뜀)');
 }
 
-/** 1시간마다 자동 탈퇴 검사 트리거 설치 (최초 1회) */
+/** 10분마다 자동 탈퇴 검사 트리거 설치 (다시 실행하면 새로 바꿔 설치) */
 function installTrigger() {
   ScriptApp.getProjectTriggers().forEach(function(t) {
     if (t.getHandlerFunction() === 'autoLeaveCheck') ScriptApp.deleteTrigger(t);
   });
-  ScriptApp.newTrigger('autoLeaveCheck').timeBased().everyHours(1).create();
+  ScriptApp.newTrigger('autoLeaveCheck').timeBased().everyMinutes(10).create();
   Logger.log('트리거 설치 완료');
 }
-/** 요청마다 전체 검사를 하지 않도록 10분에 한 번만 (1시간 트리거와 별개) */
+/** 요청마다 전체 검사를 하지 않도록 10분에 한 번만 (시간 트리거와 별개) */
 function autoLeaveIfDue_() {
   if (cacheGet_('autoLeaveDone')) return;
   autoLeave_();
@@ -319,11 +333,19 @@ function autoLeaveCheck() {
 function autoLeave_() {
   var now = Date.now(), removed = false;
   activeMembers_().slice().forEach(function(m) {
+    if (m.leaveReq === 'Y') { m.leaveReq = nowIso_(); saveMember_(m); } // 예전 방식 요청은 지금부터 12시간
+    var leaveAt = leaveAt_(m);
+    if (leaveAt && now >= leaveAt.getTime()) { removeMember_(m, '그만하기탈퇴'); removed = true; return; }
     var limit = deadline_(m);
     if (limit && now > limit.getTime()) { removeMember_(m, '자동탈퇴'); removed = true; }
   });
   if (removed) rebalance_();
   pruneChecks_();
+}
+/** 그만하기를 누른 사람이 빠지는 시각. 요청이 없으면 null */
+function leaveAt_(m) {
+  var t = m.leaveReq ? new Date(m.leaveReq).getTime() : NaN;
+  return isNaN(t) ? null : new Date(t + LEAVE_WAIT_HOURS * 3600000);
 }
 /** 자동 탈퇴 시각. 비밀번호 미등록자는 null(자동 탈퇴 없음). 유예와 48시간 중 더 늦은 쪽 */
 function deadline_(m) {
@@ -417,7 +439,7 @@ function newTeamName_() {
 function publicMe_(m) { return { id:m.id, nickname:m.nickname, team:m.team }; }
 function teamView_(m) {
   var mates = activeMembers_().filter(function(x){ return x.team === m.team && x.id !== m.id; });
-  var limit = deadline_(m);
+  var limit = deadline_(m), leaveAt = leaveAt_(m);
   var today = todayStr_(), todayChecks = checks_().filter(function(c){ return c.date === today; });
   var pressedMine = 0;
   var mateViews = mates.map(function(x) {
@@ -430,7 +452,8 @@ function teamView_(m) {
     day: today, resetHour: resetHour_(),
     name: m.team, mates: mateViews, pressedMineCount: pressedMine,
     leaveDeadline: limit ? limit.toISOString() : '',
-    leaveRequested: m.leaveReq === 'Y',
+    leaveRequested: !!m.leaveReq,
+    leaveAt: leaveAt ? leaveAt.toISOString() : '',
     teamChanged: m.teamChanged === 'Y'
   };
 }
@@ -446,6 +469,10 @@ function adminData_() {
     waiting: waiting_().map(function(w){
       return { id:w.id, nickname:w.nickname, status:w.status, leaveCount:w.leaveCount || 0 };
     }),
+    leaving: activeMembers_().filter(function(m){ return !!m.leaveReq; }).map(function(m) {
+      var at = leaveAt_(m);
+      return { id:m.id, nickname:m.nickname, team:m.team, leaveAt: at ? at.toISOString() : '' };
+    }),
     soonLeave: activeMembers_().filter(function(m){
         var limit = deadline_(m);
         return !!limit && limit.getTime() - now <= 12 * 3600000;
@@ -454,10 +481,10 @@ function adminData_() {
       .map(function(t){ return { team:t.name, count:t.members.length }; }),
     teams: groups.map(function(t){
       return { name:t.name, members:t.members.map(function(m){
-        return { id:m.id, nickname:m.nickname, pinSet:!!m.pinHash, leaveReq:m.leaveReq === 'Y' };
+        return { id:m.id, nickname:m.nickname, pinSet:!!m.pinHash, leaveReq:!!m.leaveReq };
       }) };
     }),
-    autoLeaveLog: events.filter(function(e){ return e.event === '자동탈퇴'; }).slice(-20).reverse(),
+    autoLeaveLog: events.filter(function(e){ return e.event === '자동탈퇴' || e.event === '그만하기탈퇴'; }).slice(-20).reverse(),
     events: events.slice(-50).reverse()
   };
 }
