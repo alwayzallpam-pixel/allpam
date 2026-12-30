@@ -193,6 +193,30 @@
   .hit { background:#fff0a8; border-radius:5px; padding:0 3px; }
   .install-link { background:none; box-shadow:none; color:#2f6b3f; text-shadow:none; min-height:46px;
     font-size:15px; font-weight:800; border:1.5px solid rgba(47,107,63,.35); }
+  /* 방장 전용 이동 버튼 */
+  .switch { position:sticky; top:8px; z-index:4; display:flex; gap:3px; overflow-x:auto; margin:0 0 12px; padding:6px; border-radius:999px;
+    background:#fff; box-shadow:0 5px 16px rgba(0,60,50,.2); scrollbar-width:none; }
+  .switch::-webkit-scrollbar { display:none; }
+  .switch button { flex:0 0 auto; width:auto; min-height:44px; margin:0; padding:0 12px; background:none; color:#3f5c42; font-size:16px; font-weight:800;
+    white-space:nowrap; text-shadow:none; box-shadow:none; }
+  .switch button:active { transform:none; opacity:.6; }
+  .switch small { margin-left:5px; font-size:12px; font-weight:800; opacity:.72; }
+  .switch .on { background:#2a9d48; color:#fff; } .switch .on.boss { background:#5a50b8; } .switch .on small { opacity:.9; }
+  .switch .off { display:inline-block; margin:0 -9px 0 5px; padding:7px 9px; font-size:14px; opacity:.85; }
+  .switch .plus { color:#178a3c; }
+  /* 방별 앱 설치 */
+  .app-room { border-bottom:1px solid #eee; } .app-room .room-row { border-bottom:0; }
+  .names { display:flex; flex-wrap:wrap; gap:6px; padding:2px 0 12px; }
+  .names span { padding:6px 12px; border-radius:99px; background:#f0f9ee; color:#0b3d1c; font-size:15.5px; font-weight:800; overflow-wrap:anywhere; }
+  .admin .names button { width:auto; min-height:34px; margin:0; padding:0 14px; font-size:13.5px; text-shadow:none; box-shadow:none; }
+  /* 아이폰 설치 안내: 어느 버튼을 누르는지 그림으로 */
+  .ios-bar { display:flex; align-items:center; gap:8px; margin:12px 0 4px; padding:12px; border-radius:18px; background:#e9eef2; color:#1f2a30; }
+  .ios-bar svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; }
+  .ios-bar u { flex:1; display:flex; align-items:center; height:42px; padding:0 5px; border-radius:99px; background:#fff; text-decoration:none; }
+  .ios-bar b { flex:0 0 42px; height:42px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; }
+  .ios-bar u b { flex-basis:34px; height:34px; } .ios-bar.old { justify-content:space-between; padding:10px 18px; } .ios-bar.old b { background:none; }
+  .ios-bar .hit { background:#fff2f1; box-shadow:0 0 0 3.5px #ff3b30; animation:hit 1s ease-in-out infinite alternate; }
+  @keyframes hit { to { box-shadow:0 0 0 3.5px #ff3b30, 0 0 0 9px rgba(255,59,48,.2); } }
   .install-link:active { transform:none; box-shadow:none; }
   .steps { text-align:left; margin:12px 0 6px; padding:0; list-style:none; }
   .steps li { display:flex; gap:10px; align-items:center; padding:9px 0; font-size:16px; font-weight:700;
@@ -288,7 +312,7 @@
   .reply-text { width:100%; height:92px; resize:none; border:2px solid #cfe3c2; outline:none; background:#f2f9ec; border-radius:18px; padding:12px 15px;
     font:600 16px/1.45 -apple-system,'Malgun Gothic',sans-serif; color:#1d3320; }
   .reply-text:focus { border-color:#57b96a; background:#fff; }
-  @media (prefers-reduced-motion:reduce) { .pop, .person.glow { animation:none; } }
+  @media (prefers-reduced-motion:reduce) { .pop, .person.glow, .ios-bar .hit { animation:none; } }
   .person.glow { border-color:#f58a1d; animation:glow 1.1s ease-in-out infinite alternate; }
   @keyframes glow { from { box-shadow:0 0 0 0 rgba(245,138,29,.15); } to { box-shadow:0 0 0 7px rgba(245,138,29,.38); } }
 </style>
@@ -299,6 +323,7 @@
 <div class="cloud c3"></div>
 <div class="cloud c4"></div>
 <div class="wrap">
+  <nav class="switch hidden" id="switch" aria-label="화면 이동"></nav>
   <div id="top-logo">
     <div class="sprout">🌱</div>
     <h1>올팜팀자동매칭</h1>
@@ -429,6 +454,7 @@
     <div class="card hidden" id="admin-chats"></div>
     <div class="card" id="admin-body"></div>
     <div class="card" id="admin-rooms"></div>
+    <div class="card" id="admin-apps"></div>
     <div class="card">
       <h3 style="margin-top:0;">팀 보기</h3>
       <select id="room" aria-label="방 고르기" onchange="renderTeams()"></select>
@@ -523,6 +549,15 @@
     <div class="hint">12시간 뒤 자동으로 빠집니다.<br>그 전에 방장에게 알리면 복구할 수 있어요.</div>
     <button class="soft-rose" style="box-shadow:none;text-shadow:none;margin-top:16px;" onclick="requestLeave()">그만하기</button>
     <button class="back-link" onclick="closeModal('leave-modal')">취소</button>
+  </div>
+</div>
+
+<!-- 이동 버튼에서 빼기 -->
+<div id="off-modal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="done-title" id="off-title"></div>
+    <button class="soft-rose" style="box-shadow:none;text-shadow:none;margin-top:14px;" onclick="removeAccount()">빼기</button>
+    <button class="back-link" onclick="closeModal('off-modal')">취소</button>
   </div>
 </div>
 
@@ -630,6 +665,7 @@ function show(id) {
   document.getElementById('top-sub').classList.toggle('hidden', id === 'view-team' || id === 'view-mat');
   document.getElementById('top-mat').classList.toggle('hidden', id !== 'view-team');
   window.scrollTo(0, 0);
+  renderSwitch();
   if (id !== 'view-team') wantTeam = false;
   if (id === 'view-team') store('olpam_last', 'team');
   if (id === 'view-admin') store('olpam_last', 'admin');
@@ -814,6 +850,7 @@ function submitPin() {
       }
       selected.pinSet = true; store('olpam_people', people);
       if (matched && matched.id === selected.id) matched = null;
+      keepAccount();
       clearMyData(); curTeam = null; leaving = false; acked = false;
       setToken(res.token);
       document.getElementById('search').value = ''; renderPeople();
@@ -823,8 +860,9 @@ function submitPin() {
     })
     .catch(function(){ btn.disabled = false; btn.textContent = label; err.textContent = NET_ERR; });
 }
+var MY_KEYS = ['olpam_view','olpam_pressed','olpam_pending','olpam_mat','olpam_mat_pressed','olpam_mat_pending','olpam_chat','olpam_seen'];
 function clearMyData() {
-  ['olpam_view','olpam_pressed','olpam_pending','olpam_mat','olpam_mat_pressed','olpam_mat_pending','olpam_chat','olpam_seen'].forEach(drop);
+  MY_KEYS.forEach(drop);
   matD = null; inboxFriends = []; chatD = []; chatSending = []; document.getElementById('mat-nick').value = document.getElementById('mat-link').value = '';
 }
 /* ---- 다시 접속하면 마지막에 로그인한 화면으로 ---- */
@@ -852,10 +890,74 @@ function openLast() {
 function updateBackBtn() {
   var btn = document.getElementById('back-btn'), saved = load('olpam_view', null);
   var admin = getAdminToken() && (load('olpam_last', 'team') === 'admin' || !getToken());
-  btn.classList.toggle('hidden', !admin && !getToken());
+  btn.classList.toggle('hidden', !!getAdminToken() || !getToken()); // 방장은 위쪽 이동 버튼을 씀
   btn.textContent = admin ? '방장 화면으로 가기' : (saved && saved.me ? saved.me.nickname + ' 님 팀 화면으로 가기' : '내 팀 화면으로 가기');
 }
+/* ---- 방장 전용: 방장 화면과 한 번 로그인한 팀 화면 사이를 바로 이동 ---- */
+function accounts() { return load('olpam_accounts', []); }
+/** 지금 팀을 이동 버튼에 넣음. full이면 화면 자료까지 보관해 다시 올 때 바로 보여 줌 */
+function keepAccount(light) {
+  var token = getToken(), view = load('olpam_view', null);
+  if (!getAdminToken() || !token || !view || !view.me) return;
+  var list = accounts(), old = list.filter(function(a){ return a.id === view.me.id; })[0];
+  if (light && old && old.token === token && old.me.team === view.me.team) return;
+  var item = old || { id: view.me.id };
+  item.token = token; item.me = view.me; item.data = {};
+  MY_KEYS.forEach(function(k){ var v = load(k, null); if (v !== null) item.data[k] = v; });
+  if (!old) list.push(item);
+  store('olpam_accounts', list);
+}
+function renderSwitch() {
+  var bar = document.getElementById('switch'), admin = isShown('view-admin'), team = isShown('view-team') || isShown('view-mat');
+  var on = !!getAdminToken() && (admin || team || isShown('view-home'));
+  bar.classList.toggle('hidden', !on);
+  if (!on) return;
+  keepAccount(true);
+  var list = accounts(), token = getToken();
+  var html = '<button class="' + (admin ? 'on boss' : '') + '" onclick="switchAdmin()">👑 방장</button>' + list.map(function(a) {
+    var here = team && a.token === token;
+    return '<button class="' + (here ? 'on' : '') + '" onclick="switchTeam(\'' + esc(a.id) + '\')">' + esc(a.me.nickname) + '<small>' + roomName(roomOf(a.me.team)) + '</small>' +
+      (here && list.length > 1 ? '<span class="off" role="button" aria-label="빼기" onclick="askRemove(event)">✕</span>' : '') + '</button>';
+  }).join('') + '<button class="plus' + (isShown('view-home') ? ' on' : '') + '" onclick="show(\'view-home\')">＋ 팀</button>';
+  if (html === bar.lastHtml) return;
+  bar.innerHTML = bar.lastHtml = html;
+  var cur = bar.querySelector('.on');
+  if (cur) bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
+}
+function switchAdmin() {
+  if (isShown('view-admin')) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (!adminD) { openAdmin(); return; }
+  show('view-admin'); loadAdmin(); // 보던 방과 검색은 그대로
+}
+function switchTeam(id) {
+  var to = accounts().filter(function(a){ return a.id === id; })[0];
+  if (!to) return;
+  if (to.token === getToken()) {
+    if (isShown('view-team')) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  } else {
+    flushPending(); keepAccount();
+    clearMyData(); setToken(to.token);
+    for (var k in to.data) store(k, to.data[k]);
+    curMe = curTeam = null; leaving = acked = refreshing = false; lastMates = ''; sending = {};
+    chatD = load('olpam_chat', []);
+  }
+  store('olpam_last', 'team'); openLast(); flushPending();
+}
+function askRemove(e) {
+  e.stopPropagation();
+  document.getElementById('off-title').innerHTML = esc(curMe.nickname) + ' 님을<br>이동 버튼에서 뺄까요?';
+  openModal('off-modal');
+}
+function removeAccount() {
+  closeModal('off-modal');
+  var token = getToken(), rest = accounts().filter(function(a){ return a.token !== token; });
+  if (!rest.length) return;
+  switchTeam(rest[0].id);
+  store('olpam_accounts', rest); renderSwitch();
+}
 function goHomeSignedOut() {
+  var gone = getToken();
+  if (accounts().length) store('olpam_accounts', accounts().filter(function(a){ return a.token !== gone; }));
   drop('olpam_token'); mem.token = ''; clearMyData();
   curMe = curTeam = null; leaving = acked = false; lastMates = '';
   document.getElementById('modal').classList.add('hidden');
@@ -887,7 +989,7 @@ function refreshTeam() {
   if (!token || refreshing) return;
   refreshing = true; lastRefresh = Date.now();
   var no = ++matSent;
-  api('me', { token: token, inbox: true }).then(function(res) {
+  api('me', { token: token, inbox: true, app: isStandalone() }).then(function(res) {
     refreshing = false;
     if (token !== getToken()) return;
     if (res.ok) {
@@ -939,7 +1041,7 @@ function renderTeam(me, team) {
     note.innerHTML = '⏳ <strong>' + leaveIn(team.leaveAt || leaving) + '</strong> 자동으로 빠집니다.<br>' +
       '되돌리려면 그 전에 <a href="https://open.kakao.com/o/shFPLtBf">방장에게 알려 주세요</a>.';
   }
-  if (!isShown('view-team')) show('view-team');
+  if (!isShown('view-team')) show('view-team'); else renderSwitch();
   if (!team.teamChanged) acked = false;
   else if (!acked) nextPopup();
   renderBadge();
@@ -1400,6 +1502,7 @@ function adminFailed(res) {
 }
 function adminLogout(again) {
   setAdminToken(''); drop('olpam_admin_view'); adminD = null; store('olpam_last', 'team');
+  if (again !== true) drop('olpam_accounts'); // 직접 로그아웃하면 이동 버튼도 비움
   show(again === true ? 'view-admin-login' : 'view-home');
 }
 function adminLogin() {
@@ -1458,6 +1561,7 @@ function renderAdmin(d) {
   document.getElementById('admin-body').innerHTML = html;
   renderTeams();
   renderRooms();
+  renderApps();
   renderTelegram(d.telegram || {}, d.reportHour);
   html = '<h3 style="margin-top:0;">자동 탈퇴 내역</h3>' + (d.autoLeaveLog.map(function(e) {
       return '<div class="row">' + who(e.nickname, e.team, e.event === '그만하기탈퇴' ? '그만하기' : '') + '<span style="flex:0 0 auto;">' +
@@ -1524,6 +1628,25 @@ function renderRooms() {
           ? '<button class="soft-lilac" onclick="copyUnjoined(\'' + r + '\')">미등록 ' + left + '명 복사</button>'
           : '<span class="full">✓ 모두 등록</span>') + '</div>';
     }).join('');
+}
+/* ---- 방별 앱 설치: 바탕화면 아이콘으로 연 적이 있으면 설치로 봄 (비밀번호를 만든 팀원만) ---- */
+var appRoom = '';
+function renderApps() {
+  document.getElementById('admin-apps').innerHTML = '<h3 style="margin-top:0;">📱 앱 설치</h3>' + ['all'].concat(ROOMS, 'etc').map(function(r) {
+    var list = roomMembers(r).filter(function(m){ return m.pinSet; }), left = list.filter(function(m){ return !m.app; }), done = list.length - left.length;
+    if (!list.length) return '';
+    return '<div class="app-room"><div class="room-row"><b>' + (r === 'all' ? '전체' : roomName(r)) + '</b><span class="bar"><i style="width:' + Math.round(done / list.length * 100) + '%"></i></span>' +
+      '<span class="num">' + done + '/' + list.length + '</span>' + (left.length
+        ? '<button class="soft-lilac" onclick="toggleApps(\'' + r + '\')">미설치 ' + left.length + '명 ' + (appRoom === r ? '▴' : '▾') + '</button>'
+        : '<span class="full">✓ 모두 설치</span>') + '</div>' +
+      (appRoom === r && left.length ? '<div class="names">' + left.map(function(m){ return '<span>' + esc(m.nickname) + '</span>'; }).join('') +
+        '<button class="green" onclick="copyApps(\'' + r + '\')">이름 복사</button></div>' : '') + '</div>';
+  }).join('');
+}
+function toggleApps(room) { appRoom = appRoom === room ? '' : room; renderApps(); }
+function copyApps(room) {
+  var names = roomMembers(room).filter(function(m){ return m.pinSet && !m.app; }).map(function(m){ return m.nickname; });
+  copyText(names.join(', '), names.length + '명 이름을 복사했어요.');
 }
 function copyUnjoined(room) {
   var names = roomMembers(room).filter(function(m){ return !m.pinSet; }).map(function(m){ return m.nickname; });
@@ -1613,7 +1736,7 @@ function renderTeams() {
         adminNames[m.id] = m.nickname;
         var hit = q && matchScore(q, m.nickname) > 0;
         return '<div class="row"><span class="who"><b' + (hit ? ' class="hit"' : '') + '>' + esc(m.nickname) + '</b>' +
-          (m.pinSet ? '' : '<em>비번 미등록</em>') + (m.leaveReq ? '<em>그만하기 예정</em>' : '') + '</span>' +
+          (m.app ? '<em>📱</em>' : '') + (m.pinSet ? '' : '<em>비번 미등록</em>') + (m.leaveReq ? '<em>그만하기 예정</em>' : '') + '</span>' +
           '<span style="flex:0 0 auto;">' + (m.leaveReq
             ? '<button class="green" onclick="adminRestore(\'' + esc(m.id) + '\')">복구</button> '
             : '<button class="yellow" onclick="adminResetPin(\'' + esc(m.id) + '\')">비번 초기화</button> ') +
@@ -1701,10 +1824,9 @@ var IS_ANDROID = /Android/i.test(UA);
 var IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
 var INSTALL_EVERY = 5 * 86400000; // 설치 안 한 사람에게 5일에 한 번
 var installEvent = null;
-function isInstalled() {
-  return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches ||
-         !!load('olpam_installed', false);
-}
+/** 바탕화면 아이콘으로 열었는지 */
+function isStandalone() { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; }
+function isInstalled() { return isStandalone() || !!load('olpam_installed', false); }
 function updateInstallUi() {
   var can = !isInstalled() && (IS_ANDROID || IS_IOS || !!installEvent);
   document.getElementById('install-btn').classList.toggle('hidden', !can);
@@ -1720,6 +1842,22 @@ function maybeInstallPopup() {
 function stepList(list) {
   return '<ol class="steps">' + list.map(function(t, i){ return '<li><b>' + (i + 1) + '</b><span>' + t + '</span></li>'; }).join('') + '</ol>';
 }
+/** 아이폰은 사파리 버전마다 공유 버튼 자리가 다름: 27은 주소창 왼쪽 ≡, 26은 오른쪽 ⋯, 그 전은 아래 가운데 */
+function iosSteps() {
+  var icon = function(p, hit){ return '<b' + (hit ? ' class="hit"' : '') + '><svg viewBox="0 0 24 24">' + p + '</svg></b>'; };
+  var menu = '<path d="M4 7h16M4 12h16M4 17h11"/>', dots = '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>',
+    share = '<path d="M8 9.500H5V21h14V9.500h-3M12 15V3M8.300 6.500 12 3l3.700 3.500"/>', back = '<path d="M14.500 5 8 12l6.500 7"/>', next = '<path d="M9.500 5 16 12l-6.500 7"/>',
+    tabs = '<path d="M4 8h12v12H4zM8.500 4.500h11v11"/>', book = '<path d="M12 6.500C10 5 7 4.700 4 5v13c3-.300 6 0 8 1.500 2-1.500 5-1.800 8-1.500V5c-3-.300-6 0-8 1.500zM12 6.500v13"/>';
+  var safari = /iPhone|iPod/.test(UA) && !/CriOS|FxiOS|EdgiOS/.test(UA) ? Number((UA.match(/Version\/(\d+)/) || [])[1]) || 0 : 0;
+  var add = ['<strong>홈 화면에 추가</strong> (안 보이면 더 보기)', '오른쪽 위 <strong>추가</strong>'];
+  if (safari >= 27) return '<div class="ios-bar">' + icon(back) + '<u>' + icon(menu, true) + '</u>' + icon(tabs) + '</div>' +
+    stepList(['주소창 왼쪽 <strong>≡</strong> (없으면 바로 공유)', '<strong>공유</strong>'].concat(add));
+  if (safari === 26) return '<div class="ios-bar">' + icon(back) + '<u></u>' + icon(dots, true) + '</div>' +
+    stepList(['주소창 오른쪽 <strong>⋯</strong> (없으면 바로 공유)', '<strong>공유</strong>'].concat(add));
+  if (safari) return '<div class="ios-bar old">' + icon(back) + icon(next) + icon(share, true) + icon(book) + icon(tabs) + '</div>' +
+    stepList(['아래 가운데 <strong>공유 버튼</strong>'].concat(add));
+  return stepList(['주소창 옆 <strong>공유 버튼</strong>'].concat(add));
+}
 function openInstall() {
   store('olpam_install_at', Date.now());
   var body, ok = '';
@@ -1729,7 +1867,7 @@ function openInstall() {
     body = '<div class="hint">카카오톡 안에서는 설치할 수 없어요.<br>' + b + ' 열면 설치할 수 있어요.</div>';
     ok = b + ' 열기';
   }
-  else if (IS_IOS) body = stepList(['<strong>공유 버튼</strong> (안 보이면 ⋯ 먼저)', '<strong>홈 화면에 추가</strong>', '오른쪽 위 <strong>추가</strong>']);
+  else if (IS_IOS) body = iosSteps();
   else body = stepList(['브라우저 <strong>메뉴</strong> (⋮ 또는 ≡)', '<strong>홈 화면에 추가</strong> 또는 <strong>앱 설치</strong>']);
   document.getElementById('install-body').innerHTML = body;
   document.getElementById('install-ok').classList.toggle('hidden', !ok);
