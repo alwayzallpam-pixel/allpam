@@ -204,6 +204,41 @@
   /* 방장이 대신 누르기 */
   .title-row { gap:10px; }
   .help-open { width:auto; min-height:42px; margin:0; padding:0 15px; font-size:16px; position:relative; }
+  .help-open.green { background:linear-gradient(180deg,#9a86f0 0%,#6f5bd6 55%,#5746b8 100%); }
+  /* 비료도와주기 */
+  .aid-open { position:relative; overflow:visible; width:auto; min-height:42px; margin:0; padding:0 15px; font-size:16px; }
+  .title-row button { white-space:nowrap; }
+  .title-row.three { justify-content:space-between; } .title-row.three button { padding:0 11px; font-size:15px; letter-spacing:-.6px; }
+  @media (max-width:365px) { .title-row.three { gap:7px; } .title-row.three button { padding:0 9px; font-size:14px; } .title-row.three i { display:none; } }
+  .title-row i { font-style:normal; }
+  /* 도우미 TOP 5 */
+  .top5 { position:relative; overflow:hidden; margin-bottom:12px; padding:10px 8px 9px; border-radius:22px; color:#fff; border:2px solid #ffe08a;
+    background:linear-gradient(120deg,#7a3ff2 0%,#d43f9d 52%,#ff8a3c 100%); box-shadow:0 7px 18px rgba(110,30,120,.32); }
+  .top5::after { content:''; position:absolute; top:-20%; bottom:-20%; left:-45%; width:32%; transform:skewX(-20deg); pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent); animation:shine 4.5s ease-in-out infinite; }
+  @keyframes shine { 0%,55% { left:-45%; } 85%,100% { left:125%; } }
+  .top5-h { display:flex; align-items:center; justify-content:space-between; padding:0 7px 8px; font-size:15.5px; font-weight:900; letter-spacing:-.4px; text-shadow:0 1px 3px rgba(70,0,70,.45); }
+  .top5-h em { padding:2px 10px; border-radius:99px; background:rgba(255,255,255,.24); font-style:normal; font-size:12.5px; font-weight:800; }
+  .top5 ol { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin:0; padding:9px 0 8px; list-style:none; border-radius:15px; background:rgba(255,255,255,.95); color:#33203f; }
+  .top5 li { min-width:0; padding:0 3px; text-align:center; border-left:1px solid #eadcf2; } .top5 li:first-child { border-left:0; }
+  .top5 .m { position:relative; display:block; width:36px; height:36px; line-height:36px; margin:0 auto 5px; border-radius:50%; font-size:16px; font-weight:900; color:#6b5a78; background:#eee6f4; }
+  .top5 .r1 .m, .top5 .r2 .m, .top5 .r3 .m { font-size:25px; background:linear-gradient(180deg,#fff3c4,#ffd04d); box-shadow:0 2px 8px rgba(230,160,0,.5); }
+  .top5 .r2 .m { background:linear-gradient(180deg,#f6f8fb,#c9d2de); box-shadow:0 2px 6px rgba(110,125,145,.4); } .top5 .r3 .m { background:linear-gradient(180deg,#ffe6d1,#eaa877); box-shadow:0 2px 6px rgba(180,100,40,.35); }
+  .top5 b { display:block; line-height:19px; font-size:13px; font-weight:900; letter-spacing:-.6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .top5 .me b { color:#1240b5; }
+  .top5 small { display:block; line-height:17px; font-size:12.5px; font-weight:900; color:#c02d7e; } .top5 .none b, .top5 .none small { color:#c3b6cc; }
+  /* 비료 3회 완료 */
+  .party { position:absolute; inset:-60px 0 0; overflow:hidden; pointer-events:none; border-radius:26px; }
+  .party i { position:absolute; top:-14px; width:9px; height:14px; border-radius:2px; animation:fall 2.4s linear infinite; }
+  @keyframes fall { from { transform:translateY(0) rotate(0); opacity:1; } 80% { opacity:1; } to { transform:translateY(330px) rotate(540deg); opacity:0; } }
+  .win > :not(.party):not(.pop-face) { position:relative; z-index:1; }
+  .win { background:linear-gradient(180deg,#fffbe9,#fff 60%); } .win .pop-title { font-size:27px; } .win .dots { margin:4px 0 16px; } .win .dots b { width:20px; height:20px; margin:0 4px; box-shadow:0 2px 6px rgba(20,120,50,.35); }
+  .aid-note { margin:-3px 0 11px; text-align:center; font-size:14px; font-weight:700; letter-spacing:-.3px; color:#0b4a24; }
+  .aid-row { display:flex; align-items:center; gap:11px; padding:12px 2px; border-bottom:1px solid #e8f0e3; } .aid-row:last-child { border-bottom:0; padding-bottom:4px; }
+  .aid-row .w { flex:1; min-width:0; } .aid-row .w b.n { display:flex; align-items:center; gap:6px; font-size:17px; font-weight:900; color:#173d1e; }
+  .aid-row .n u { min-width:0; text-decoration:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .aid-row .n em { flex:0 0 auto; padding:1px 7px; border-radius:99px; background:#ffedd5; color:#a94f00; font-style:normal; font-size:11.5px; font-weight:800; }
+  .aid-row small { display:block; margin-top:3px; font-size:12.5px; font-weight:700; color:#6b7f68; white-space:nowrap; }
+  .aid-row .dots b, .mat-mine .dots b { width:11px; height:11px; margin-right:4px; } .mat-mine .dots { margin-left:9px; } .mat-mine .dots b { background:#c9d6ee; } .mat-mine .dots b.y { background:#35b44e; }
   .help-tabs { display:flex; gap:5px; padding:5px; margin-bottom:12px; border-radius:999px; background:#e9f3e4; }
   .help-tabs button { flex:1; min-height:44px; margin:0; font-size:15.5px; background:none; color:#4d6650; text-shadow:none; box-shadow:none; }
   .help-tabs button:active { transform:none; }
@@ -304,6 +339,7 @@
     font-weight:900; letter-spacing:-.3px; text-decoration:none; text-shadow:0 1px 2px rgba(0,0,0,.22); -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;
     box-shadow:0 3px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.4); }
   .go:active { transform:translateY(2px); }
+  .aid-row .go { flex:0 0 98px; width:98px; }
   .go.did { background:#e3f3e1; color:#2b5a35; text-shadow:none; box-shadow:inset 0 0 0 1.5px #9fd6a6; }
   .go.own { background:#f1f3f4; color:#6f7a7e; text-shadow:none; box-shadow:none; }
   /* 방장 화면 표의 닉네임 */
@@ -326,6 +362,7 @@
   .friends b { font-size:18px; font-weight:900; color:#0b5d2a; overflow-wrap:anywhere; }
   .face { flex:0 0 40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:900; color:#fff;
     text-shadow:0 1px 2px rgba(0,0,0,.2); }
+  @media (max-width:350px) { .aid-row { gap:8px; } .aid-row .face { flex-basis:32px; height:32px; font-size:15px; } .aid-row .go { flex-basis:82px; width:82px; font-size:14px; } }
   .face.f0 { background:#46b862; } .face.f1 { background:#f08c2e; } .face.f2 { background:#4d93e6; } .face.f3 { background:#b06bd6; } .face.f4 { background:#e2657f; }
   /* 방장 답장 */
   .note-list { max-height:44vh; overflow-y:auto; margin:10px 0 12px; text-align:left; }
@@ -349,7 +386,7 @@
   .reply-text { width:100%; height:92px; resize:none; border:2px solid #cfe3c2; outline:none; background:#f2f9ec; border-radius:18px; padding:12px 15px;
     font:600 16px/1.45 -apple-system,'Malgun Gothic',sans-serif; color:#1d3320; }
   .reply-text:focus { border-color:#57b96a; background:#fff; }
-  @media (prefers-reduced-motion:reduce) { .pop, .person.glow, .ios-bar .hit, .install-bar { animation:none; } }
+  @media (prefers-reduced-motion:reduce) { .top5::after, .party i { animation:none; opacity:0; } .pop, .person.glow, .ios-bar .hit, .install-bar { animation:none; } }
   .person.glow { border-color:#f58a1d; animation:glow 1.1s ease-in-out infinite alternate; }
   @keyframes glow { from { box-shadow:0 0 0 0 rgba(245,138,29,.15); } to { box-shadow:0 0 0 7px rgba(245,138,29,.38); } }
 </style>
@@ -366,8 +403,9 @@
     <h1>올팜팀자동매칭</h1>
   </div>
   <div class="sub" id="top-sub">닉네임을 골라 들어가세요.</div>
-  <div class="title-row hidden" id="top-mat"><button class="green help-open hidden" id="help-btn" onclick="openHelp()">🌱 대신 누르기<span class="badge hidden help-badge"></span></button>
-    <button class="orange mat-open" onclick="openMat()">🤝 맞팜<span class="badge hidden" id="mat-badge"></span></button></div>
+  <div class="title-row hidden" id="top-mat"><button class="green help-open hidden" id="help-btn" onclick="openHelp()"><i>🌱 </i>대신 누르기<span class="badge hidden help-badge"></span></button>
+    <button class="green aid-open" onclick="openAid()"><i>🙌 </i>비료도와주기<span class="badge hidden" id="aid-badge"></span></button>
+    <button class="orange mat-open" onclick="openMat()"><i>🤝 </i>맞팜<span class="badge hidden" id="mat-badge"></span></button></div>
 
   <!-- 첫 화면 -->
   <section id="view-home">
@@ -446,6 +484,26 @@
     </div>
   </section>
 
+  <!-- 비료도와주기 -->
+  <section id="view-aid" class="hidden">
+    <div class="mat-top"><button aria-label="뒤로" onclick="closeAid()">‹</button><h2>비료도와주기</h2></div>
+    <div class="top5 hidden" id="aid-top"></div>
+    <div class="card mat-card">
+      <div class="mat-form">
+        <input class="nick" id="aid-nick" type="text" maxlength="30" aria-label="닉네임" placeholder="닉네임" autocomplete="off" autocapitalize="off" autocorrect="off">
+        <input class="link" id="aid-link" type="text" inputmode="url" aria-label="비료 링크" placeholder="비료 링크" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="orange" id="aid-btn" onclick="askAid()">요청</button>
+      </div>
+      <div class="err hidden" id="aid-err"></div>
+      <div class="mat-mine hidden" id="aid-mine"><span id="aid-mine-text"></span><a href="#" id="aid-off" onclick="openModal('aid-off-modal');return false;">요청 지우기</a></div>
+    </div>
+    <div class="aid-note">팀 3회 눌렀어도 추가로 눌러줄 수 있어요</div>
+    <div class="card mat-card">
+      <div class="mat-title">🙌 도와주세요</div>
+      <div id="aid-rows"></div>
+    </div>
+  </section>
+
   <!-- 방장: 대신 누르기 -->
   <section id="view-help" class="hidden">
     <div class="mat-top"><button aria-label="뒤로" onclick="closeHelp()">‹</button><h2>대신 누르기</h2></div>
@@ -510,6 +568,7 @@
     <div class="card" id="admin-body"></div>
     <div class="card" id="admin-rooms"></div>
     <div class="card" id="admin-apps"></div>
+    <div class="card hidden" id="admin-aid"></div>
     <div class="card">
       <h3 style="margin-top:0;">팀 보기</h3>
       <select id="room" aria-label="방 고르기" onchange="renderTeams()"></select>
@@ -636,6 +695,37 @@
   </div>
 </div>
 
+<!-- 비료 3회 완료 -->
+<div id="win-modal" class="modal-bg hidden">
+  <div class="modal pop win">
+    <div class="party" id="win-party"></div>
+    <div class="pop-face">🎉</div>
+    <div class="pop-title">비료 3회 완료!</div>
+    <div class="dots"><b class="y"></b><b class="y"></b><b class="y"></b></div>
+    <button class="green" onclick="seenWins()">확인</button>
+  </div>
+</div>
+
+<!-- 비료 재요청 확인 -->
+<div id="aid-modal" class="modal-bg hidden">
+  <div class="modal pop">
+    <div class="pop-face">🌾</div>
+    <div class="pop-title">오늘 수확하셨나요?</div>
+    <div class="hint" style="font-size:16px;font-weight:700;margin-bottom:14px;">수확한 날에만 비료를 또 받을 수 있어요.</div>
+    <button class="orange" id="aid-again" onclick="closeModal('aid-modal');applyAid()">재요청</button>
+    <button class="back-link" onclick="closeModal('aid-modal')">취소</button>
+  </div>
+</div>
+
+<!-- 내 비료 요청 지우기 -->
+<div id="aid-off-modal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="done-title">내 요청을 지울까요?</div>
+    <button class="soft-rose" style="box-shadow:none;text-shadow:none;margin-top:14px;" onclick="cancelAid()">지우기</button>
+    <button class="back-link" onclick="closeModal('aid-off-modal')">취소</button>
+  </div>
+</div>
+
 <!-- 내 맞팜 신청 지우기 -->
 <div id="mat-modal" class="modal-bg hidden">
   <div class="modal">
@@ -686,6 +776,8 @@ var CONFIG = {
   COPY_TEXT: '🌱 {방} 아직 등록 전이신 분 ({인원}명)\n{이름}\n\n아래 링크에서 내 닉네임을 찾아 비밀번호 4자리만 만들어 주세요 🙏\n👉 {링크}'
 };
 
+// 새 파일을 올릴 때마다 바꿈. Code.gs의 APP_VERSION과 같아야 함
+var APP_VERSION = '2026-12-31';
 var people = [], selected = null, adminToken = '';
 var mateLinks = {}, adminNames = {}; // 버튼에는 회원ID만 넣고 링크·닉네임은 여기서 찾음
 var LINK_RE = /^https:\/\/(alwayzshop\.page\.link|go-alwayz\.ilevit\.com|link\.prod\.ilevit\.com)\/[A-Za-z0-9\-._~%\/?=&+#:]+$/i;
@@ -740,15 +832,16 @@ function apiRetry(action, data, btn) {
 }
 function digits(id) { return document.getElementById(id).value.normalize('NFKC').replace(/\D/g, ''); }
 function show(id) {
-  ['view-home','view-pin','view-team','view-mat','view-help','view-report','view-register','view-admin-login','view-admin']
+  ['view-home','view-pin','view-team','view-mat','view-aid','view-help','view-report','view-register','view-admin-login','view-admin']
     .forEach(function(v){ document.getElementById(v).classList.toggle('hidden', v !== id); });
-  var page = id === 'view-mat' || id === 'view-help'; // 제목이 따로 있는 화면
+  var page = id === 'view-mat' || id === 'view-aid' || id === 'view-help'; // 제목이 따로 있는 화면
   document.getElementById('top-logo').classList.toggle('hidden', page);
   document.getElementById('top-sub').classList.toggle('hidden', id === 'view-team' || page);
   document.getElementById('top-mat').classList.toggle('hidden', id !== 'view-team');
   window.scrollTo(0, 0);
   renderSwitch(); updateInstallUi();
   document.getElementById('help-btn').classList.toggle('hidden', !getAdminToken());
+  document.getElementById('top-mat').classList.toggle('three', !!getAdminToken());
   if (id === 'view-team' || id === 'view-admin') { renderHelpBadge(); loadHelp(180000); }
   if (id !== 'view-team') wantTeam = false;
   if (id === 'view-team') store('olpam_last', 'team');
@@ -773,12 +866,12 @@ function closeModal(id) { // 부드럽게 흐려지며 닫힘
 }
 var popIds = []; // 지금 팝업에 보여 준 소식 (그사이 새로 온 것은 다음 팝업으로)
 function anyModal() { return !!document.querySelector('.modal-bg:not(.hidden)'); }
-/** 알릴 것이 있으면 한 번에 하나씩: 팀매칭완료 → 팀 변경 → 전체 공지 → 방장 답장 → 맞팜 친구 → (설치 안내) */
+/** 알릴 것이 있으면 한 번에 하나씩: 팀매칭완료 → 팀 변경 → 전체 공지 → 비료 3회 완료 → 방장 답장 → 맞팜 친구 → (설치 안내) */
 function nextPopup(install) {
   if (anyModal() || document.visibilityState === 'hidden') return;
-  var mine = isShown('view-team') || isShown('view-mat');
+  var mine = isShown('view-team') || isShown('view-mat') || isShown('view-aid');
   if (!mine && !isShown('view-home')) return;
-  if (isShown('view-mat') && document.activeElement && document.activeElement.tagName === 'INPUT') return; // 맞팜 링크를 넣는 중에는 기다림
+  if ((isShown('view-mat') || isShown('view-aid')) && document.activeElement && document.activeElement.tagName === 'INPUT') return; // 링크를 넣는 중에는 기다림
   if (waitMatched) { showMatched(waitMatched); return; }
   if (!mine) return;
   if (curTeam && curTeam.teamChanged && !acked) { openModal('modal'); return; }
@@ -786,6 +879,7 @@ function nextPopup(install) {
     document.getElementById('notice-text').innerHTML = withLinks(inboxNotice.text);
     openModal('notice-modal'); return;
   }
+  if (newWins().length) { showWin(); return; }
   var msgs = newMsgs(), friends = newFriends();
   if (msgs.length) {
     popIds = msgs.map(function(x){ return x.id; });
@@ -948,9 +1042,10 @@ function submitPin() {
     })
     .catch(function(){ btn.disabled = false; btn.textContent = label; err.textContent = NET_ERR; });
 }
-var MY_KEYS = ['olpam_view','olpam_pressed','olpam_pending','olpam_mat','olpam_mat_pressed','olpam_mat_pending','olpam_chat','olpam_seen'];
+var MY_KEYS = ['olpam_view','olpam_pressed','olpam_pending','olpam_mat','olpam_mat_pressed','olpam_mat_pending','olpam_aid','olpam_aid_pressed','olpam_aid_pending','olpam_win_seen','olpam_chat','olpam_seen'];
 function clearMyData() {
   MY_KEYS.forEach(drop);
+  aidD = null; document.getElementById('aid-nick').value = document.getElementById('aid-link').value = '';
   matD = null; inboxFriends = []; inboxNotice = null; chatD = []; chatSending = []; document.getElementById('mat-nick').value = document.getElementById('mat-link').value = '';
 }
 /* ---- 다시 접속하면 마지막에 로그인한 화면으로 ---- */
@@ -996,7 +1091,7 @@ function keepAccount(light) {
   store('olpam_accounts', list);
 }
 function renderSwitch() {
-  var bar = document.getElementById('switch'), admin = isShown('view-admin'), team = isShown('view-team') || isShown('view-mat');
+  var bar = document.getElementById('switch'), admin = isShown('view-admin'), team = isShown('view-team') || isShown('view-mat') || isShown('view-aid');
   var on = !!getAdminToken() && (admin || team || isShown('view-home') || isShown('view-help'));
   bar.classList.toggle('hidden', !on);
   if (!on) return;
@@ -1076,15 +1171,15 @@ function refreshTeam() {
   var token = getToken();
   if (!token || refreshing) return;
   refreshing = true; lastRefresh = Date.now();
-  var no = ++matSent;
-  api('me', { token: token, inbox: true, app: isStandalone() }).then(function(res) {
+  var no = ++matSent, aidNo = ++aidSent;
+  api('me', { token: token, inbox: true, app: isStandalone(), v: APP_VERSION }).then(function(res) {
     refreshing = false;
     if (token !== getToken()) return;
     if (res.ok) {
       var first = wantTeam;
       if (first || isShown('view-team')) renderTeam(res.me, res.team);
       else store('olpam_view', { me: res.me, team: res.team });
-      takeInbox(res.inbox, no);
+      takeInbox(res.inbox, no, aidNo);
       if (first) maybeInstallPopup();
     } else if (res.auth) goHomeSignedOut();
   }).catch(function(){ refreshing = false; if (!curTeam) loadPeople(); });
@@ -1126,7 +1221,7 @@ function renderTeam(me, team) {
   if (!isShown('view-team')) show('view-team'); else renderSwitch();
   if (!team.teamChanged) acked = false;
   else if (!acked) nextPopup();
-  renderBadge();
+  renderBadge(); renderAidBadge();
 }
 function chipInfo(id, done) {
   var m = curTeam.mates.filter(function(x){ return x.id === id; })[0];
@@ -1176,6 +1271,11 @@ function flushPending() {
     if (sending[id] && Date.now() - sending[id] > 15000) delete sending[id];
     sendMat(id);
   });
+  load('olpam_aid_pending', []).forEach(function(id) {
+    var key = 'aid-' + id;
+    if (sending[key] && Date.now() - sending[key] > 15000) delete sending[key];
+    sendAid(id);
+  });
 }
 /** 올웨이즈 앱에서 돌아왔을 때: 누른 표시를 바로 보여 주고 뒤에서 갱신 */
 var hiddenAt = 0;
@@ -1192,6 +1292,7 @@ function onReturn() {
   if (!getToken()) return;
   flushPending();
   if (isShown('view-mat')) { renderMat(); loadMat(); return; }
+  if (isShown('view-aid')) { renderAid(); loadAid(); return; }
   if (isShown('view-report')) { loadChat(); return; }
   if (!isShown('view-team')) return;
   if (curTeam) renderTeam(curMe, curTeam);
@@ -1208,6 +1309,7 @@ setInterval(function(){
 setInterval(function(){
   if (document.visibilityState !== 'visible') return;
   if (isShown('view-mat')) loadMat();
+  if (isShown('view-aid')) loadAid();
   if (isShown('view-help')) loadHelp(20000);
   if (isShown('view-home')) checkWait();
 }, 30000);
@@ -1270,9 +1372,9 @@ function renderBadge() {
 }
 /* ---- 새 소식: 맞팜 친구, 방장 답장 ---- */
 var inboxFriends = [], chatD = [], inboxNotice = null;
-function takeInbox(box, no) {
+function takeInbox(box, no, aidNo) {
   if (!box) return;
-  takeMat(box.mat, no);
+  takeMat(box.mat, no); takeAid(box.aid, aidNo);
   inboxFriends = box.friends || []; inboxNotice = box.notice || null;
   takeChat(box.chat);
   nextPopup();
@@ -1399,6 +1501,181 @@ document.getElementById('mat-link').addEventListener('input', function(e) {
   if (!e.isComposing && /[ㄱ-ㅎㅏ-ㅣ가-힣\s]/.test(this.value)) cleanMat(this.value);
 });
 
+/* ---- 비료도와주기: 덜 눌린 사람이 요청하면 다른 팀도 눌러 줌 ---- */
+var aidD = null, aidSent = 0, aidShown = 0;
+function openAid() {
+  if (!curMe) return;
+  aidD = aidD || load('olpam_aid', null);
+  aidError(''); fillAid(); renderAid(); show('view-aid'); loadAid();
+}
+function closeAid() { renderTeam(curMe, curTeam); if (Date.now() - lastRefresh > 3000) refreshTeam(); }
+/** 내 닉네임과 등록된 비료 링크를 미리 채움 */
+function fillAid() {
+  var nick = document.getElementById('aid-nick'), link = document.getElementById('aid-link');
+  if (!nick.value && document.activeElement !== nick) nick.value = curMe ? curMe.nickname : '';
+  if (!link.value && document.activeElement !== link && aidD && aidD.link) link.value = aidD.link;
+}
+function aidError(msg) {
+  var el = document.getElementById('aid-err');
+  el.textContent = msg; el.classList.toggle('hidden', !msg);
+}
+function aidApi(action, data, keepalive) {
+  var no = ++aidSent, token = getToken();
+  data.token = token;
+  return (keepalive ? api(action, data, true) : apiRetry(action, data, {})).then(function(res) {
+    if (token !== getToken()) return res;
+    if (res.auth) { goHomeSignedOut(); return res; }
+    if (res.team) { curMe = res.me; curTeam = res.team; store('olpam_view', { me: curMe, team: curTeam }); }
+    takeAid(res.aid, no); nextPopup();
+    return res;
+  });
+}
+function takeAid(aid, no) {
+  if (!aid || no <= aidShown) return; // 늦게 온 옛 목록은 버림
+  aidShown = no; aidD = aid; store('olpam_aid', aidD);
+  if (isShown('view-aid')) { fillAid(); renderAid(); }
+  renderAidBadge();
+}
+function loadAid() { aidApi('aidList', {}, true).catch(function(){ if (!aidD) document.getElementById('aid-rows').innerHTML = '<div class="hint" style="padding:16px 0 6px;">' + NET_ERR + '</div>'; }); }
+/** 내 링크가 3회 다 눌린 일 중 아직 알리지 않은 것 */
+function newWins() {
+  if (!aidD || aidD.day !== dayKey()) return [];
+  var seen = load('olpam_win_seen', []);
+  return (aidD.wins || []).filter(function(x){ return seen.indexOf(x) < 0; });
+}
+function showWin() {
+  var colors = ['#ff5f8f', '#ffb52e', '#35b44e', '#4d93e6', '#9a63f0'], s = '';
+  for (var i = 0; i < 16; i++) s += '<i style="left:' + (3 + i * 6) + '%;background:' + colors[i % 5] + ';animation-delay:-' + (i * 7 % 16) * .15 + 's"></i>';
+  document.getElementById('win-party').innerHTML = s;
+  openModal('win-modal');
+}
+function seenWins() {
+  store('olpam_win_seen', load('olpam_win_seen', []).concat(newWins()).slice(-20));
+  closeModal('win-modal');
+}
+/** 많이 도와준 사람 다섯 명 */
+function renderTop() {
+  var t = aidD && aidD.top, box = document.getElementById('aid-top'), html = '';
+  box.classList.toggle('hidden', !t || !t.rows.length);
+  if (!t || !t.rows.length) return;
+  html = '<div class="top5-h"><span>🏆 ' + (t.last ? '지난주' : '이번 주') + ' 도우미 TOP 5</span><em>나 ' + t.mine + '회</em></div><ol>';
+  for (var i = 0; i < 5; i++) {
+    var x = t.rows[i], mark = ['🥇', '🥈', '🥉', '4', '5'][i];
+    html += '<li class="r' + (x ? i + 1 : 0) + (x ? x.me ? ' me' : '' : ' none') + '"><span class="m">' + (x || i > 2 ? mark : i + 1) + '</span><b>' + (x ? esc(x.nickname) : '-') + '</b><small>' + (x ? x.count + '회' : '-') + '</small></li>';
+  }
+  html += '</ol>';
+  if (box.lastHtml !== html) box.innerHTML = box.lastHtml = html; // 바뀐 것이 있을 때만 다시 그림
+}
+/** 오늘 요청만, 방금 누른 것까지 반영. 다 눌리면 빠짐 */
+function aidItems() {
+  if (!aidD || aidD.day !== dayKey()) return [];
+  var did = load('olpam_aid_pressed', []), mates = pressedToday(), helped = getAdminToken() ? helpIds('olpam_help_pressed') : [];
+  var me = getAdminToken() ? accounts().map(function(a){ return a.id; }).concat('방장') : []; // 방장 휴대폰의 다른 계정으로 누른 것도 내가 누른 것
+  return aidD.items.map(function(x) {
+    // 같은 링크는 하루 한 번만 효과가 있어 팀 화면이나 대신 누르기에서 누른 것도 누른 것으로 봄
+    var before = helped.indexOf(x.member) >= 0 || (x.by || []).some(function(a){ return me.indexOf(a) >= 0; });
+    var now = !x.own && !x.iPressed && !before && (did.indexOf(x.id) >= 0 || mates.indexOf(x.member) >= 0);
+    return { id:x.id, member:x.member, nickname:x.nickname, link:x.link, at:x.at, again:x.again, own:x.own,
+      iPressed:x.iPressed || now || (!x.own && before), count:x.count + (now ? 1 : 0) };
+  }).filter(function(x){ return x.count < aidD.max; });
+}
+function aidDots(n) {
+  var s = '';
+  for (var i = 0; i < aidD.max; i++) s += '<b class="' + (i < n ? 'y' : '') + '"></b>';
+  return s + ' ' + n + '/' + aidD.max;
+}
+function renderAid() {
+  renderTop();
+  var list = aidItems(), mine = list.filter(function(x){ return x.own; })[0], today = aidD && aidD.day === dayKey();
+  document.getElementById('aid-rows').innerHTML = list.map(function(x) {
+    var id = esc(x.id), ok = LINK_RE.test(x.link);
+    return '<div class="aid-row">' + face(x.nickname) + '<span class="w"><b class="n"><u>' + esc(x.nickname) + '</u>' + (x.again ? '<em>재요청</em>' : '') + '</b><small class="dots">' + aidDots(x.count) + ' · ' + ago(x.at) + '</small></span>' +
+      (x.own ? '<span class="go own">내 링크</span>'
+        : '<a class="go ' + (x.iPressed ? 'did' : 'green') + '" id="aid-' + id + '" href="' + (ok ? esc(x.link) : '#') +
+          '" target="_blank" rel="noopener" onclick="return pressAid(\'' + id + '\')">' + (x.iPressed ? '누름 ✓' : '눌러주기') + '</a>') + '</div>';
+  }).join('') || '<div class="hint" style="padding:16px 0 6px;">' + (aidD ? '아직 요청이 없어요' : '불러오는 중…') + '</div>';
+  var done = !mine && today && aidD.again, btn = document.getElementById('aid-btn');
+  document.getElementById('aid-mine').classList.toggle('hidden', !mine && !done);
+  document.getElementById('aid-off').classList.toggle('hidden', !mine);
+  document.getElementById('aid-mine-text').innerHTML = mine ? '내 링크<span class="dots">' + aidDots(mine.count) + '</span>' : '내 링크가 3회 다 눌렸어요 🎉';
+  if (aidBusy) return;
+  btn.disabled = !!mine; btn.textContent = mine ? '요청 중' : done ? '재요청' : '요청';
+}
+/** 버튼 숫자: 내가 아직 안 눌러 준 요청 */
+function renderAidBadge() {
+  aidD = aidD || load('olpam_aid', null);
+  var n = aidItems().filter(function(x){ return !x.own && !x.iPressed; }).length, el = document.getElementById('aid-badge');
+  el.textContent = n > 99 ? '99+' : n; el.classList.toggle('hidden', !n);
+}
+/** 링크는 원래 링크(a)로 열리고, 누른 표시는 앱으로 넘어가기 전에 먼저 저장 */
+function pressAid(id) {
+  var x = aidItems().filter(function(i){ return i.id === id; })[0];
+  if (!x || !LINK_RE.test(x.link)) { toast(x ? '링크가 올바르지 않아요.' : '이미 다 눌렸어요.'); return false; }
+  var did = load('olpam_aid_pressed', []), wait = load('olpam_aid_pending', []);
+  if (did.indexOf(id) < 0 && !x.iPressed) {
+    did.push(id); store('olpam_aid_pressed', did.slice(-200));
+    if (wait.indexOf(id) < 0) wait.push(id);
+    store('olpam_aid_pending', wait);
+    if (curTeam && curTeam.mates.some(function(m){ return m.id === x.member; }) && pressedToday().indexOf(x.member) < 0)
+      setIds('olpam_pressed', pressedToday().concat(x.member)); // 우리 팀원이면 팀 화면에도 누름 표시
+    var el = document.getElementById('aid-' + id);
+    el.classList.remove('green'); el.classList.add('did'); el.textContent = '누름 ✓';
+    renderAidBadge(); sendAid(id);
+    setTimeout(renderAid, 700);
+  }
+  return true;
+}
+function sendAid(id) {
+  var key = 'aid-' + id;
+  if (sending[key] || !getToken()) return;
+  var started = sending[key] = Date.now();
+  aidApi('aidPress', { id: id }, true).then(function(res) {
+    if (sending[key] === started) delete sending[key];
+    if (res.auth || (!res.ok && !res.gone)) return; // 일시 오류는 다시 보냄
+    store('olpam_aid_pending', load('olpam_aid_pending', []).filter(function(x){ return x !== id; }));
+  }).catch(function(){ if (sending[key] === started) delete sending[key]; });
+}
+var aidBusy = false;
+/** 오늘 이미 3회를 받은 사람은 수확했는지 먼저 확인 */
+function askAid() {
+  var box = document.getElementById('aid-link');
+  if (!document.getElementById('aid-nick').value.trim()) { aidError('닉네임을 입력해 주세요.'); return; }
+  if (!LINK_RE.test(extractLink(box.value))) { aidError(box.value.trim() ? MAT_ERR : '비료 링크를 붙여 넣어 주세요.'); return; }
+  aidError('');
+  if (aidD && aidD.day === dayKey() && (aidD.again || aidD.full)) {
+    document.getElementById('aid-again').textContent = aidD.again ? '재요청' : '요청';
+    openModal('aid-modal'); return;
+  }
+  applyAid();
+}
+function applyAid() {
+  var btn = document.getElementById('aid-btn');
+  function done() { aidBusy = false; renderAid(); }
+  aidBusy = true; btn.disabled = true; btn.textContent = '···';
+  aidApi('aidApply', { nickname: document.getElementById('aid-nick').value.trim(), link: extractLink(document.getElementById('aid-link').value) }).then(function(res) {
+    done();
+    if (res.auth) return;
+    if (!res.ok) { aidError(res.error); return; }
+    toast(res.already ? '이미 요청 중이에요.' : '요청했어요.');
+  }).catch(function(){ done(); aidError(NET_ERR); });
+}
+function cancelAid() {
+  closeModal('aid-off-modal');
+  aidApi('aidCancel', {}).then(function(res){ if (res.ok) toast('지웠어요.'); }).catch(function(){ toast(NET_ERR); });
+}
+function cleanAid(text) {
+  var link = extractLink(text), el = document.getElementById('aid-link');
+  el.value = link || String(text).replace(/[ㄱ-ㅎㅏ-ㅣ가-힣\s]+/g, '');
+  aidError(link || !el.value ? '' : MAT_ERR);
+}
+document.getElementById('aid-link').addEventListener('paste', function(e) {
+  var t = e.clipboardData && e.clipboardData.getData('text');
+  if (t) { e.preventDefault(); cleanAid(t); }
+});
+document.getElementById('aid-link').addEventListener('input', function(e) {
+  if (!e.isComposing && /[ㄱ-ㅎㅏ-ㅣ가-힣\s]/.test(this.value)) cleanAid(this.value);
+});
+
 /* ---- 방장: 오늘 덜 눌린 팀을 모아 대신 눌러 줌 ---- */
 var helpD = null, helpAt = 0, helpBusy = false, helpMode = 'did', helpTeam = '', helpFrom = 'view-admin', helpSent = 0, helpShown = 0;
 function helpDay() { return new Date(Date.now() + (9 - (helpD ? helpD.resetHour : 4)) * 3600000).toISOString().slice(0, 10); }
@@ -1411,7 +1688,7 @@ function helpTeams() {
     return { name: t.name, room: roomOf(t.name), rows: t.members.filter(function(m) {
       return me.indexOf(m.id) < 0 && (helpMode === 'all' || m.gave);
     }).map(function(m) {
-      var total = t.members.length - 1, got = t.members.filter(function(x){ return x.id !== m.id && m.got.indexOf(x.id) >= 0; }).length;
+      var total = t.members.length - 1, got = Math.min(total, m.got.filter(function(a, i){ return a !== '방장' && a !== m.id && m.got.indexOf(a) === i; }).length); // 다른 팀이 도와준 것도 셈
       var mine = did.indexOf(m.id) >= 0 || m.got.some(function(a){ return me.indexOf(a) >= 0; });
       return { id: m.id, nickname: m.nickname, link: m.link, total: total, got: got, mine: mine, need: got < total };
     }).filter(function(r){ return r.need && LINK_RE.test(r.link); }) };
@@ -1785,6 +2062,7 @@ function renderAdmin(d) {
   renderTeams();
   renderRooms();
   renderApps();
+  renderAidOften(d.aidOften || []);
   renderTelegram(d.telegram || {}, d.reportHour);
   html = '<h3 style="margin-top:0;">자동 탈퇴 내역</h3>' + (d.autoLeaveLog.map(function(e) {
       return '<div class="row">' + who(e.nickname, e.team, e.event === '그만하기탈퇴' ? '그만하기' : '') + '<span style="flex:0 0 auto;">' +
@@ -1811,6 +2089,15 @@ function sendNotice() {
   adminCall('adminNotice', { text: text }, '공지했어요.', function(d){ d.notice = { text: text, at: new Date().toISOString(), seen: 0, total: d.notice ? d.notice.total : roomMembers('all').filter(function(m){ return m.pinSet; }).length }; });
 }
 function offNotice() { if (confirm('공지를 내릴까요?')) adminCall('adminNotice', { text: '' }, '내렸어요.', function(d){ d.notice = null; }); }
+
+/* ---- 비료 요청이 잦은 사람 ---- */
+function renderAidOften(list) {
+  var box = document.getElementById('admin-aid');
+  box.classList.toggle('hidden', !list.length);
+  box.innerHTML = '<h3 style="margin-top:0;">🙌 비료 요청 5회 이상<small style="margin-left:7px;font-size:13px;font-weight:700;color:#5f6f62;">최근 3달</small></h3>' + list.map(function(x) {
+    return '<div class="row">' + who(x.nickname, x.team, '최근 7일 ' + x.week + '회') + '<span class="cnt c1" style="flex:0 0 auto;font-size:15px;">' + x.count + '회</span></div>';
+  }).join('');
+}
 
 /* ---- 받은 메시지 ---- */
 var replyTo = '';
