@@ -395,7 +395,46 @@
   .reply-text { width:100%; height:92px; resize:none; border:2px solid #cfe3c2; outline:none; background:#f2f9ec; border-radius:18px; padding:12px 15px;
     font:600 16px/1.45 -apple-system,'Malgun Gothic',sans-serif; color:#1d3320; }
   .reply-text:focus { border-color:#57b96a; background:#fff; }
-  @media (prefers-reduced-motion:reduce) { .top5::after, .party i { animation:none; opacity:0; } .pop, .person.glow, .ios-bar .hit, .install-bar { animation:none; } }
+  /* 닉네임 옆 표시: 신규·시작함·팀전입·누락 */
+  .mate .name { flex-wrap:wrap; row-gap:4px; }
+  .tag { display:inline-block; flex:0 0 auto; padding:3px 10px; border-radius:99px; font-style:normal; font-size:13px; font-weight:900; line-height:1.4; letter-spacing:-.2px; white-space:nowrap; }
+  .t-new { background:#ffdf3d; color:#5a4300; box-shadow:0 0 0 1.5px #f2c200; } .t-go { background:#39b2f5; color:#fff; box-shadow:0 0 0 1.5px #fff; }
+  .t-in { background:#ece7ff; color:#5346ac; box-shadow:0 0 0 1.5px #cdc5f5; } .t-miss { background:#ffe7e4; color:#bb372c; box-shadow:0 0 0 1.5px #f5bdb6; }
+  .who .tag { margin-left:7px; vertical-align:2px; } .who em.tag { font-size:12.5px; font-weight:900; }
+  .who em.t-new { color:#5a4300; } .who em.t-go { color:#fff; } .who em.t-in { color:#5346ac; } .who em.t-miss { color:#bb372c; }
+  #leave-left { word-break:keep-all; } @media (max-width:340px) { .press .state { padding:7px 9px; font-size:12.5px; } }
+  .alone { margin:14px 0 4px; padding:22px 14px; border-radius:20px; border:2px dashed #b9d9ae; text-align:center; font-size:16px; font-weight:800; color:#3f5c42; }
+  #top-mat { gap:7px; } #top-mat button { flex:1 1 auto; padding:0 9px; font-size:clamp(13.5px,4vw,15.5px); letter-spacing:-.6px; } .mine-open { width:auto; min-height:42px; margin:0; background:linear-gradient(180deg,#59bdf5,#2b93dc); }
+  #toast { white-space:pre-line; }
+  /* 본인 링크 변경 */
+  #mine-modal label.field { text-align:left; } #mine-modal input { margin:5px 0; } #mine-modal .err { margin:6px 0 2px; }
+  /* 방장: 팀방 */
+  .rv-pick { padding:14px; } .rv-pick .two { display:flex; gap:8px; } .rv-pick select { flex:1 1 0; min-width:0; margin:0; padding:0 10px; } .rv-pick select:first-child { flex:0 0 42%; }
+  .rv-pick input { margin:8px 0 0; } .rv-head { display:flex; align-items:center; gap:4px; } .rv-head .team-title { flex:1; min-width:0; font-size:24px; color:#0b5d2a; }
+  .rv-head button { flex:0 0 48px; width:48px; min-height:48px; margin:0; padding:0 0 4px; border-radius:50%; background:#eef6e9; color:#0b5d2a; box-shadow:none; text-shadow:none; font-size:28px; }
+  .rv-sub { font-size:13.5px; font-weight:700; color:#66795f; margin:1px 0 2px; }
+  .mate .name .fix { width:auto; min-height:36px; margin:0 0 0 auto; padding:0 15px; font-size:14.5px; background:#eeecff; color:#5148a0; border:1.5px solid #d3cef6; box-shadow:none; text-shadow:none; }
+  .seat { width:100%; min-height:64px; margin:12px 0; border:2px dashed #f0a94c; border-radius:20px; background:#fff8ec; color:#a35a00; font-size:16.5px; box-shadow:none; text-shadow:none; }
+  .admin .row .soft-sky, .admin .row .soft-lilac { border:0; } .admin h3 .h-btn { float:right; width:auto; min-height:34px; margin:-5px 0 0; padding:0 13px; font-size:13px; box-shadow:none; text-shadow:none; }
+  .team-box .team-name { display:flex; align-items:center; gap:8px; } .team-box .team-name > span:first-child { flex:1; min-width:0; }
+  .admin .team-name button { flex:0 0 auto; width:auto; min-height:38px; margin:0; padding:0 14px; font-size:13.5px; }
+  /* 방장: 팀원 바꾸기 창 */
+  #swap-modal { align-items:flex-end; padding:0; } .sw { display:flex; flex-direction:column; width:100%; max-width:480px; max-height:90vh; max-height:90dvh; padding:18px 16px calc(14px + env(safe-area-inset-bottom)); border-radius:28px 28px 0 0; background:#fff; box-shadow:0 -10px 34px rgba(0,50,25,.3); animation:sheet .28s cubic-bezier(.2,.9,.3,1); }
+  @keyframes sheet { from { transform:translateY(60%); } to { transform:none; } }
+  .sw-top { display:flex; align-items:center; gap:8px; } .sw-top b { flex:1; min-width:0; font-size:20px; font-weight:900; letter-spacing:-.5px; color:#173d1e; overflow-wrap:anywhere; }
+  .sw-top button { flex:0 0 42px; width:42px; min-height:42px; margin:0; background:#f1f4ef; color:#56685a; box-shadow:none; text-shadow:none; font-size:17px; }
+  .sw input { margin:10px 0 4px; min-height:50px; } .sw-body { flex:1 1 auto; min-height:170px; overflow-y:auto; padding:2px 2px 8px; }
+  .sw-h { margin:12px 2px 7px; font-size:14.5px; font-weight:900; color:#3f5c42; } .sw-h small { margin-left:6px; font-size:12.5px; font-weight:700; color:#7c8b7e; }
+  .chips { display:flex; flex-wrap:wrap; gap:7px; } .chips button { width:auto; max-width:100%; min-height:42px; margin:0; padding:5px 14px; border-radius:15px; background:#f0f9ee; color:#0b3d1c; border:1.5px solid #d5ebcf; font-size:16px; font-weight:800; text-align:left; text-shadow:none; box-shadow:none; overflow-wrap:anywhere; }
+  .chips button small { display:block; font-size:11.5px; font-weight:700; color:#66795f; } .chips button:active, .rooms button:active { transform:none; opacity:.7; }
+  .chips .wait { background:#fff8e2; border-color:#f6dc97; color:#6b4400; } .chips .empty { background:#fff; border:1.5px dashed #f0a94c; color:#a35a00; }
+  .chips .on { background:#2a9d48; border-color:#2a9d48; color:#fff; } .chips .on small { color:#e2f7e4; }
+  .rooms { display:flex; gap:6px; overflow-x:auto; padding:2px 0 8px; scrollbar-width:none; } .rooms::-webkit-scrollbar { display:none; }
+  .rooms button { flex:0 0 auto; width:auto; min-height:38px; margin:0; padding:0 13px; font-size:14px; font-weight:800; background:#eef3ec; color:#56685a; box-shadow:none; text-shadow:none; } .rooms .on { background:#24506b; color:#fff; }
+  .sw-team { padding:9px 0 11px; border-top:1px solid #edf3e9; } .sw-team > b { display:block; margin:0 2px 6px; font-size:13.5px; font-weight:900; color:#1f559c; }
+  .sw-foot { padding-top:10px; border-top:1px solid #e3ecdf; } .sw-go { padding:10px 14px; margin-bottom:4px; border-radius:16px; background:#eaf6ff; text-align:center; font-size:17.5px; font-weight:900; color:#14406e; overflow-wrap:anywhere; } .sw-go small { display:block; margin-top:2px; font-size:13.5px; font-weight:700; color:#47688a; }
+  .sw-foot .pair { margin:0; } .sw-foot .back-link { min-height:40px; margin:4px 0 0; font-size:14.5px; }
+  @media (prefers-reduced-motion:reduce) { .sw { animation:none; } .top5::after, .party i { animation:none; opacity:0; } .pop, .person.glow, .ios-bar .hit, .install-bar { animation:none; } }
   .person.glow { border-color:#f58a1d; animation:glow 1.1s ease-in-out infinite alternate; }
   @keyframes glow { from { box-shadow:0 0 0 0 rgba(245,138,29,.15); } to { box-shadow:0 0 0 7px rgba(245,138,29,.38); } }
 </style>
@@ -414,6 +453,7 @@
   </div>
   <div class="sub" id="top-sub">닉네임을 골라 들어가세요.</div>
   <div class="title-row hidden" id="top-mat"><button class="green aid-open" onclick="openAid()"><i>🙌 </i>비료도와주기<span class="badge hidden" id="aid-badge"></span></button>
+    <button class="mine-open" onclick="openMine()">본인링크변경</button>
     <button class="orange mat-open" onclick="openMat()"><i>🤝 </i>맞팜<span class="badge hidden" id="mat-badge"></span></button></div>
 
   <!-- 첫 화면 -->
@@ -552,6 +592,25 @@
     </div>
   </section>
 
+  <!-- 방장: 팀방 -->
+  <section id="view-room" class="hidden admin">
+    <div class="card rv-pick">
+      <div class="two"><select id="rv-room" aria-label="방 고르기" onchange="pickRvRoom()"></select><select id="rv-team" aria-label="팀 고르기" onchange="goRoom(this.value)"></select></div>
+      <input id="rv-search" type="search" placeholder="닉네임 검색 (초성 가능)" autocomplete="off" autocapitalize="off" autocorrect="off" oninput="renderRvFound()">
+      <div id="rv-found"></div>
+    </div>
+    <div class="card">
+      <div class="rv-head"><button aria-label="이전 팀" onclick="stepRoom(-1)">‹</button><div class="team-title" id="rv-title"></div><button aria-label="다음 팀" onclick="stepRoom(1)">›</button></div>
+      <div class="summary" id="rv-sum"></div>
+      <div id="rv-mates"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;" id="rv-notice-title"></h3>
+      <div id="rv-notice"></div>
+      <div class="notice-new"><textarea class="reply-text" id="rv-text" maxlength="500" aria-label="이 팀에만 공지"></textarea><button class="orange" onclick="sendTeamNotice()">공지</button></div>
+    </div>
+  </section>
+
   <!-- 방장 -->
   <section id="view-admin" class="hidden admin">
     <button class="soft-lilac" style="min-height:48px;font-size:16px;margin:0 0 12px;" onclick="show('view-home')">🏠 홈으로</button>
@@ -581,6 +640,8 @@
       <h3>하루 초기화 시간</h3>
       <select id="reset-hour" aria-label="하루 초기화 시간"></select>
       <button class="green" onclick="adminSetResetHour()">초기화 시간 저장</button>
+      <h3>자동 탈퇴</h3>
+      <select id="miss-out" aria-label="자동 탈퇴" onchange="adminSetMissOut()"><option value="3">3일 연속 안 누르면</option><option value="2">2일 연속 안 누르면</option></select>
       <h3>텔레그램 알림</h3>
       <div id="tg-box"></div>
       <h3>방장 비밀번호 변경</h3>
@@ -595,9 +656,9 @@
 <!-- 팀 변경 팝업 -->
 <div id="modal" class="modal-bg hidden">
   <div class="modal">
-    <div class="big-emoji">🔄</div>
-    <div class="done-title">팀원이 변경되었어요</div>
-    <div class="hint">새 팀원들과 비료 링크를 눌러주세요.</div>
+    <div class="big-emoji" id="change-face"></div>
+    <div class="done-title" id="change-title"></div>
+    <div class="hint" id="change-hint" style="font-size:16px;font-weight:700;margin-bottom:10px;"></div>
     <button class="green" onclick="ackTeamChanged()">확인</button>
   </div>
 </div>
@@ -617,7 +678,7 @@
 <div id="match-modal" class="modal-bg hidden">
   <div class="modal pop">
     <div class="pop-face mint">🎉</div>
-    <div class="pop-title">팀매칭완료</div>
+    <div class="pop-title" id="match-title">팀매칭완료</div>
     <div class="pop-name" id="match-name"></div>
     <button class="orange" onclick="startMatched()">바로시작</button>
   </div>
@@ -658,7 +719,7 @@
 <div id="notice-modal" class="modal-bg hidden">
   <div class="modal pop">
     <div class="pop-face">📢</div>
-    <div class="pop-title">방장 공지</div>
+    <div class="pop-title" id="notice-title">방장 공지</div>
     <div class="notice-text" id="notice-text"></div>
     <button class="green" onclick="seenNotice()">확인</button>
   </div>
@@ -671,6 +732,31 @@
     <div class="hint" style="font-size:16px;font-weight:700;">지금 바로 팀에서 빠집니다.</div>
     <button class="soft-rose" style="box-shadow:none;text-shadow:none;margin-top:16px;" onclick="requestLeave()">그만하기</button>
     <button class="back-link" onclick="closeModal('leave-modal')">취소</button>
+  </div>
+</div>
+
+<!-- 본인 링크 변경 -->
+<div id="mine-modal" class="modal-bg hidden">
+  <div class="modal pop">
+    <div class="pop-face sky">🔗</div>
+    <div class="pop-title">본인링크변경</div>
+    <label class="field" for="mine-nick">닉네임</label>
+    <input id="mine-nick" type="text" maxlength="30" autocomplete="off" autocapitalize="off" autocorrect="off">
+    <label class="field" for="mine-link">새 비료 링크</label>
+    <input id="mine-link" type="text" inputmode="url" placeholder="올팜 링크 붙여넣기" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div class="err" id="mine-err"></div>
+    <button class="green" id="mine-btn" onclick="changeMine()">변경</button>
+    <button class="back-link" onclick="closeModal('mine-modal')">취소</button>
+  </div>
+</div>
+
+<!-- 방장: 팀원 바꾸기 -->
+<div id="swap-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('swap-modal')">
+  <div class="sw">
+    <div class="sw-top"><b id="sw-title"></b><button aria-label="닫기" onclick="closeModal('swap-modal')">✕</button></div>
+    <input id="sw-search" type="search" placeholder="닉네임 검색 (초성 가능)" autocomplete="off" autocapitalize="off" autocorrect="off" oninput="renderSwap()">
+    <div class="sw-body" id="sw-body"></div>
+    <div class="sw-foot" id="sw-foot"></div>
   </div>
 </div>
 
@@ -777,7 +863,7 @@ var CONFIG = {
 };
 
 // 새 파일을 올릴 때마다 바꿈. Code.gs의 APP_VERSION과 같아야 함
-var APP_VERSION = '2026-12-31 팀올팜';
+var APP_VERSION = '2027-01-01 팀올팜';
 var people = [], selected = null, adminToken = '';
 var mateLinks = {}, adminNames = {}; // 버튼에는 회원ID만 넣고 링크·닉네임은 여기서 찾음
 var LINK_RE = /^https:\/\/(alwayzshop\.page\.link|go-alwayz\.ilevit\.com|link\.prod\.ilevit\.com)\/[A-Za-z0-9\-._~%\/?=&+#:]+$/i;
@@ -832,9 +918,9 @@ function apiRetry(action, data, btn) {
 }
 function digits(id) { return document.getElementById(id).value.normalize('NFKC').replace(/\D/g, ''); }
 function show(id) {
-  ['view-home','view-pin','view-team','view-mat','view-aid','view-report','view-register','view-admin-login','view-admin']
+  ['view-home','view-pin','view-team','view-mat','view-aid','view-report','view-register','view-admin-login','view-admin','view-room']
     .forEach(function(v){ document.getElementById(v).classList.toggle('hidden', v !== id); });
-  var page = id === 'view-mat' || id === 'view-aid'; // 제목이 따로 있는 화면
+  var page = id === 'view-mat' || id === 'view-aid' || id === 'view-room'; // 제목이 따로 있는 화면
   document.getElementById('top-logo').classList.toggle('hidden', page);
   document.getElementById('top-sub').classList.toggle('hidden', id === 'view-team' || page);
   document.getElementById('top-mat').classList.toggle('hidden', id !== 'view-team');
@@ -844,6 +930,7 @@ function show(id) {
   if (id !== 'view-team') wantTeam = false;
   if (id === 'view-team') store('olpam_last', 'team');
   if (id === 'view-admin') store('olpam_last', 'admin');
+  if (id === 'view-room') store('olpam_last', 'room');
   if (id === 'view-home') updateBackBtn();
   if (id === 'view-home' && Date.now() - peopleAt > 20000) loadPeople(); // 오래 열어 둔 화면이면 목록을 새로 받음
 }
@@ -870,10 +957,11 @@ function nextPopup(install) {
   var mine = isShown('view-team') || isShown('view-mat') || isShown('view-aid');
   if (!mine && !isShown('view-home')) return;
   if ((isShown('view-mat') || isShown('view-aid')) && document.activeElement && document.activeElement.tagName === 'INPUT') return; // 링크를 넣는 중에는 기다림
-  if (waitMatched) { showMatched(waitMatched); return; }
+  if (waitMatched) { showMatched(waitMatched, waitPair); return; }
   if (!mine) return;
-  if (curTeam && curTeam.teamChanged && !acked) { openModal('modal'); return; }
-  if (inboxNotice && load('olpam_notice_seen', '') !== inboxNotice.id) {
+  if (curTeam && curTeam.teamChanged && !acked) { showChanged(); return; }
+  if (inboxNotice && seenNotices().indexOf(inboxNotice.id) < 0) {
+    document.getElementById('notice-title').textContent = inboxNotice.team ? '우리 팀 공지' : '방장 공지';
     document.getElementById('notice-text').innerHTML = withLinks(inboxNotice.text);
     openModal('notice-modal'); return;
   }
@@ -893,6 +981,24 @@ function nextPopup(install) {
     if (install) maybeInstallPopup();
     if (!anyModal()) maybePushPopup();
   }
+}
+/** 무엇이 바뀌었는지: 정식 팀 배정, 다른 팀으로 이동, 대기방으로 이동, 팀원 변경 */
+function showChanged() {
+  if (curMe.team === WAIT_ROOM && curTeam.changed !== 'W' && !curTeam.mates.length) { ackTeamChanged(); return; } // 대기방에 혼자 남음
+  var team = esc(teamKey(curMe.team)), fresh = curTeam.mates.filter(function(m){ return m.tag; }).map(function(m){ return esc(m.nickname); });
+  var t = { T: ['🎉', '정식 팀에 배정됐어요', '<b>' + team + '</b>에서 함께해요'], M: ['🔀', '팀이 바뀌었어요', '<b>' + team + '</b>에서 함께해요'],
+    W: ['⏳', '대기방으로 옮겼어요', '자리가 나면 정식 팀으로 자동 배정돼요'] }[curTeam.changed] ||
+    (curMe.team === WAIT_ROOM ? ['🌱', '대기방에서 함께해요', '<b>' + curTeam.mates.map(function(m){ return esc(m.nickname); }).join(', ') + '</b> 님'] : null) ||
+    ['🔄', '팀원이 변경되었어요', fresh.length ? '새 팀원 <b>' + fresh.join(', ') + '</b> 님' : '팀원들과 비료 링크를 눌러주세요.'];
+  document.getElementById('change-face').textContent = t[0];
+  document.getElementById('change-title').textContent = t[1];
+  document.getElementById('change-hint').innerHTML = t[2];
+  openModal('modal');
+}
+/** 닉네임 옆 표시 */
+function tags(m) {
+  return (m.tag ? '<em class="tag ' + (m.tag === '신규' ? 't-new' : m.tag === '시작함' ? 't-go' : 't-in') + '">' + esc(m.tag) + '</em>' : '') +
+    (m.miss ? '<em class="tag t-miss">누락 ' + m.miss + '/' + ((curTeam && curTeam.missOut) || (adminD && adminD.missOut) || 3) + '</em>' : '');
 }
 /** 닉네임 첫 글자 동그라미 */
 function face(name) {
@@ -996,9 +1102,11 @@ function apiCode(action, data, btn) {
 }
 
 /* ---- 로그인 ---- */
-function pickPerson(id) {
+/** 방장은 비밀번호 없이 그 사람의 팀방으로. login: 그 닉네임으로 직접 로그인할 때 */
+function pickPerson(id, login) {
   selected = people.filter(function(p){ return p.id === id; })[0];
   if (!selected) return;
+  if (!login && getAdminToken()) { openRoom(teamKey(selected.team)); return; }
   document.getElementById('pin-err').textContent = '';
   document.getElementById('pin').value = '';
   setPinView();
@@ -1061,6 +1169,7 @@ function start() {
 /** 마지막 화면 열기. 로그인한 적이 없으면 false */
 function openLast() {
   var admin = getAdminToken(), team = getToken();
+  if (admin && load('olpam_last', 'team') === 'room') { openRoom(); return true; }
   if (admin && (load('olpam_last', 'team') === 'admin' || !team)) { openAdmin(); return true; }
   if (!team) return false;
   var saved = load('olpam_view', null);
@@ -1092,17 +1201,17 @@ function keepAccount(light) {
   store('olpam_accounts', list);
 }
 function renderSwitch() {
-  var bar = document.getElementById('switch'), admin = isShown('view-admin'), team = isShown('view-team') || isShown('view-mat') || isShown('view-aid');
-  var on = !!getAdminToken() && (admin || team || isShown('view-home'));
+  var bar = document.getElementById('switch'), admin = isShown('view-admin'), room = isShown('view-room'), team = isShown('view-team') || isShown('view-mat') || isShown('view-aid');
+  var on = !!getAdminToken() && (admin || room || team || isShown('view-home'));
   bar.classList.toggle('hidden', !on);
   if (!on) return;
   keepAccount(true);
   var list = accounts(), token = getToken();
-  var html = '<button class="' + (admin ? 'on boss' : '') + '" onclick="switchAdmin()">👑 방장</button>' + list.map(function(a) {
+  var html = '<button class="' + (admin ? 'on boss' : '') + '" onclick="switchAdmin()">👑 방장</button><button class="' + (room ? 'on' : '') + '" onclick="openRoom()">🚪 팀방</button>' + list.map(function(a) {
     var here = team && a.token === token;
     return '<button class="' + (here ? 'on' : '') + '" onclick="switchTeam(\'' + esc(a.id) + '\')">' + esc(a.me.nickname) + '<small>' + roomName(roomOf(a.me.team)) + '</small>' +
       (here && list.length > 1 ? '<span class="off" role="button" aria-label="빼기" onclick="askRemove(event)">✕</span>' : '') + '</button>';
-  }).join('') + '<button class="plus' + (isShown('view-home') ? ' on' : '') + '" onclick="show(\'view-home\')">＋ 팀</button>';
+  }).join('');
   if (html === bar.lastHtml) return;
   bar.innerHTML = bar.lastHtml = html;
   var cur = bar.querySelector('.on');
@@ -1192,11 +1301,10 @@ function renderTeam(me, team) {
   var fresh = !team.day || team.day === dayKey(); // 하루가 지난 저장 화면은 표시를 비움
   var mine = pressedToday(), pressedMe = 0;
   var left = document.getElementById('leave-left');
-  if (team.leaveDeadline) {
-    var hours = Math.max(0, Math.round((new Date(team.leaveDeadline) - new Date()) / 3600000));
-    left.innerHTML = (hours <= 24 ? '<b class="soon">⏰ ' + hours + '시간 뒤 자동 탈퇴 예정</b>' : '미체크시 3일 뒤 자동 탈퇴') +
-      '<br>(대기인원 자동 추가)';
-  } else left.textContent = '';
+  var wait = me.team === WAIT_ROOM, out = team.missOut || 3;
+  left.innerHTML = (wait ? '<b>대기 ' + (team.waitingNumber || 1) + '번</b> · 자리가 나면 정식 팀으로 자동 배정' : '') +
+    (team.miss ? (wait ? '<br>' : '') + '<b class="soon">⏰ 누락 ' + team.miss + '/' + out + (team.miss === out - 1 ? ' · ' + whenText(team.leaveDeadline) + ' 자동 탈퇴' : '') + '</b><br>한 명만 눌러도 누락이 사라져요'
+      : team.leaveDeadline && !wait ? out + '일 연속 안 누르면 ' + hourName(team.resetHour == null ? 4 : team.resetHour) + ' 자동 탈퇴<br>(대기인원 자동 추가)' : '');
   mateLinks = {};
   var html = team.mates.map(function(m) {
     mateLinks[m.id] = m.link;
@@ -1205,17 +1313,17 @@ function renderTeam(me, team) {
     if (theyPressed) pressedMe++;
     var ok = LINK_RE.test(m.link);
     return '<div class="mate' + (theyPressed ? ' came' : '') + '"><div class="name">' + (theyPressed
-      ? '<span><i>✅</i>' + esc(m.nickname) + '님 방문완료</span>'
-      : '<span>' + esc(m.nickname) + '</span><button class="chip wait" onclick="chipInfo(\'' + esc(m.id) + '\')">미방문</button>') + '</div>' +
+ ? '<span><i>✅</i>' + esc(m.nickname) + '님 방문완료</span>' + tags(m)
+      : '<span>' + esc(m.nickname) + '</span>' + tags(m) + '<button class="chip wait" onclick="chipInfo(\'' + esc(m.id) + '\')">미방문</button>') + '</div>' +
       '<a class="press ' + (iPressed ? 'pressed' : 'green') + '" id="press-' + esc(m.id) + '" href="' + (ok ? esc(m.link) : '#') +
       '" target="_blank" rel="noopener" onclick="return pressMate(\'' + esc(m.id) + '\')">' +
       '<span>비료 링크 눌러주기</span><span class="state">' + (iPressed ? '오늘 누름 ✓' : '누르기') + '</span></a></div>';
-  }).join('');
+  }).join('') || '<div class="alone">🌱 한 명만 더 오면 함께 시작해요</div>';
   var box = document.getElementById('mates');
   if (html !== lastMates || !box.firstChild) { box.innerHTML = html; lastMates = html; } // 바뀐 것이 있을 때만 다시 그림
-  document.getElementById('team-name').innerHTML = '<span class="me-name">' + esc(me.nickname) + '</span> 님의 팀';
-  document.getElementById('team-summary').textContent =
-    '오늘 내 링크를 누른 팀원 ' + pressedMe + '/' + team.mates.length;
+  document.getElementById('team-name').innerHTML = '<span class="me-name">' + esc(me.nickname) + '</span> 님' + (wait ? ' · 대기방' : '의 팀');
+  document.getElementById('team-summary').textContent = team.mates.length
+    ? '오늘 내 링크를 누른 팀원 ' + pressedMe + '/' + team.mates.length + (fresh && team.bossPressed ? ' · 👑 방장' : '') : '';
   var leaveBtn = document.getElementById('leave-btn');
   leaveBtn.textContent = leaving ? '처리 중…' : '올팜그만하기';
   leaveBtn.disabled = leaving;
@@ -1224,6 +1332,11 @@ function renderTeam(me, team) {
   else if (!acked) nextPopup();
   renderBadge(); renderAidBadge();
   if (goPage) runGo();
+}
+/** 자동 탈퇴 시각: 오늘·내일 또는 날짜 (한국 시간) */
+function whenText(iso) {
+  var kst = function(t){ return new Date(t + 9 * 3600000).toISOString(); }, t = new Date(iso).getTime(), d = kst(t), h = Number(d.slice(11, 13));
+  return (d.slice(0, 10) === kst(Date.now()).slice(0, 10) ? '오늘' : d.slice(0, 10) === kst(Date.now() + 86400000).slice(0, 10) ? '내일' : Number(d.slice(5, 7)) + '월 ' + Number(d.slice(8, 10)) + '일') + ' ' + hourName(h);
 }
 function chipInfo(id) {
   var m = curTeam.mates.filter(function(x){ return x.id === id; })[0];
@@ -1288,6 +1401,7 @@ function onReturn() {
   // 홈에 둔 채 나갔다가 1분 뒤 다시 들어오면 마지막 화면으로
   if (away > 60000 && isShown('view-home') && !document.getElementById('search').value) { openLast(); return; }
   if (isShown('view-admin') && away > 30000) loadAdmin();
+  if (isShown('view-room')) { renderRoomView(); flushBoss(); if (away > 3000) loadAdmin(); }
   checkWait();
   if (!getToken()) return;
   flushPending();
@@ -1302,9 +1416,10 @@ document.addEventListener('visibilitychange', onReturn);
 window.addEventListener('pageshow', function(e){ if (e.persisted) onReturn(); });
 window.addEventListener('focus', onReturn);
 window.addEventListener('online', onReturn);
-setInterval(function(){ if (document.visibilityState === 'visible') flushPending(); }, 12000);
+setInterval(function(){ if (document.visibilityState === 'visible') { flushPending(); flushBoss(); } }, 12000);
 setInterval(function(){
   if (document.visibilityState === 'visible' && isShown('view-team')) refreshTeam();
+  if (document.visibilityState === 'visible' && isShown('view-room') && !anyModal()) loadAdmin();
 }, 60000);
 setInterval(function(){
   if (document.visibilityState !== 'visible') return;
@@ -1331,6 +1446,46 @@ function requestLeave() {
     goHomeSignedOut(); toast('팀에서 빠졌어요. 그동안 감사했어요 🌱'); // auth: 앞선 요청에서 이미 빠진 경우
   }).catch(function(){ undo(NET_ERR); });
 }
+
+/* ---- 본인 닉네임·비료 링크 바꾸기 ---- */
+function openMine() {
+  if (!curMe) return;
+  document.getElementById('mine-nick').value = curMe.nickname;
+  document.getElementById('mine-link').value = ''; mineError('');
+  openModal('mine-modal');
+}
+function mineError(msg) { document.getElementById('mine-err').textContent = msg; }
+function changeMine() {
+  var nick = document.getElementById('mine-nick').value.trim(), raw = document.getElementById('mine-link').value.trim(), link = extractLink(raw);
+  if (!nick) { mineError('닉네임을 입력해 주세요.'); return; }
+  if (raw && !LINK_RE.test(link)) { mineError(MAT_ERR); return; }
+  if (!raw && nick === curMe.nickname) { mineError('바꿀 닉네임이나 링크를 넣어 주세요.'); return; }
+  var btn = document.getElementById('mine-btn'), token = getToken();
+  function done() { btn.disabled = false; btn.textContent = '변경'; }
+  btn.disabled = true; btn.textContent = '바꾸는 중…'; mineError('');
+  apiRetry('changeMine', { token: token, nickname: nick, link: raw ? link : '' }, btn).then(function(res) {
+    done();
+    if (token !== getToken()) return;
+    if (res.auth) { closeModal('mine-modal'); goHomeSignedOut(); return; }
+    if (!res.ok) { mineError(res.error); return; }
+    ['aid-nick', 'aid-link', 'mat-nick', 'mat-link'].forEach(function(id){ document.getElementById(id).value = ''; }); // 요청 화면도 새 닉네임·링크로 채움
+    if (aidD) { aidD.link = res.me.link; store('olpam_aid', aidD); }
+    renderTeam(res.me, res.team); loadPeople();
+    closeModal('mine-modal'); toast('바꿨어요. 팀원에게 바로 보여요.');
+  }).catch(function(){ done(); mineError(NET_ERR); });
+}
+function cleanMine(text) {
+  var link = extractLink(text), el = document.getElementById('mine-link');
+  el.value = link || String(text).replace(/[ㄱ-ㅎㅏ-ㅣ가-힣\s]+/g, '');
+  mineError(link || !el.value ? '' : MAT_ERR);
+}
+document.getElementById('mine-link').addEventListener('paste', function(e) {
+  var t = e.clipboardData && e.clipboardData.getData('text');
+  if (t) { e.preventDefault(); cleanMine(t); }
+});
+document.getElementById('mine-link').addEventListener('input', function(e) {
+  if (!e.isComposing && /[ㄱ-ㅎㅏ-ㅣ가-힣\s]/.test(this.value)) cleanMine(this.value);
+});
 
 /* ---- 맞팜 ---- */
 var matD = null, matSent = 0, matShown = 0, MAT_HOURS = 48;
@@ -1393,8 +1548,9 @@ function markSeen(ids) {
   store('olpam_seen', load('olpam_seen', []).concat(all).slice(-200));
   api('seen', { token: getToken(), friends: ids.friends || [], msgs: ids.msgs || [] }, true).catch(function(){});
 }
+function seenNotices() { return [].concat(load('olpam_notice_seen', [])); }
 function seenNotice() {
-  store('olpam_notice_seen', inboxNotice.id);
+  store('olpam_notice_seen', seenNotices().concat(inboxNotice.id).slice(-20));
   api('seen', { token: getToken(), notice: inboxNotice.id }, true).catch(function(){});
   closeModal('notice-modal');
 }
@@ -1815,7 +1971,7 @@ function submitRegister() {
     if (res.waitId || res.person) store('olpam_wait', { id: res.waitId || res.person.id, nickname: nick });
     document.getElementById('search').value = ''; renderPeople();
     loadPeople(); show('view-home');
-    if (res.matched) { showMatched(res.person || { nickname: nick }); return; }
+    if (res.matched || res.pair) { showMatched(res.person || { nickname: nick }, res.pair); return; }
     renderWait({ nickname: nick, number: res.waitingNumber });
     document.getElementById('wait-title').innerHTML = res.pendingApproval ? '방장 승인 후<br>자동 팀매칭됩니다.' : '기다리시면<br>자동 팀매칭됩니다.';
     document.getElementById('wait-no').textContent = '대기 ' + res.waitingNumber + '번';
@@ -1826,7 +1982,7 @@ function submitRegister() {
   }).catch(function(){ btn.disabled = false; btn.textContent = '신청하기'; err.textContent = NET_ERR; });
 }
 /** 팀이 생긴 사람. 첫 화면에서 내 닉네임을 자동으로 찾아 바로 이어 줌 */
-var matched = null, waitMatched = null;
+var matched = null, waitMatched = null, waitPair = false; // waitPair: 정식 팀은 아직이고 대기방에서 함께 시작
 /** 이 휴대폰에서 신청하고 기다리던 사람: 다시 들어왔을 때 팀이 생겼는지 확인 */
 function checkWait() {
   var w = load('olpam_wait', null);
@@ -1835,7 +1991,7 @@ function checkWait() {
     if (!res.ok) return;
     if (res.state === 'gone') { drop('olpam_wait'); renderWait(null); }
     else if (res.state === 'wait') renderWait({ nickname: w.nickname, number: res.waitingNumber });
-    else { renderWait(null); waitMatched = res.person; nextPopup(); }
+    else { renderWait(null); waitMatched = res.person; waitPair = res.state === 'pair'; nextPopup(); }
   }).catch(function(){});
 }
 function renderWait(w) {
@@ -1843,8 +1999,9 @@ function renderWait(w) {
   el.classList.toggle('hidden', !w);
   if (w) el.innerHTML = '<i>⏳</i><span>' + esc(w.nickname) + ' 님 팀매칭 대기 중</span><em>' + w.number + '번</em>';
 }
-function showMatched(person) {
+function showMatched(person, pair) {
   waitMatched = null; matched = person; addMatched();
+  document.getElementById('match-title').innerHTML = pair ? '대기방에서<br>함께 시작해요' : '팀매칭완료';
   document.getElementById('match-name').innerHTML = '<b>' + esc(person.nickname) + '</b> 님';
   openModal('match-modal');
 }
@@ -1858,7 +2015,7 @@ function startMatched() {
   document.getElementById('search').value = matched.nickname;
   renderPeople();
   var id = matched.id;
-  if (id) setTimeout(function(){ if (isShown('view-home')) pickPerson(id); }, 1100); // 찾은 닉네임을 잠깐 보여 주고 바로 진행
+  if (id) setTimeout(function(){ if (isShown('view-home')) pickPerson(id, true); }, 1100); // 찾은 닉네임을 잠깐 보여 주고 바로 진행
 }
 
 /* ---- 방장 ---- */
@@ -1910,8 +2067,8 @@ function adminRefresh() {
   loadAdmin('새로고침했어요.');
 }
 /** 방장 화면 표: 닉네임은 크게, 팀은 아래에 작게 */
-function who(nick, team, extra, no) {
-  return '<span class="who">' + (no ? '<span class="no">' + no + '</span>' : '') + '<b>' + esc(nick) + '</b>' + (extra ? '<em>' + extra + '</em>' : '') +
+function who(nick, team, extra, no, tag) {
+  return '<span class="who">' + (no ? '<span class="no">' + no + '</span>' : '') + '<b>' + esc(nick) + '</b>' + (extra ? '<em>' + extra + '</em>' : '') + (tag || '') +
     (team ? '<small><span class="room-tag">' + roomName(roomOf(team)) + '</span>' + esc(teamName(team)) + '</small>' : '') + '</span>';
 }
 function renderAdmin(d) {
@@ -1919,6 +2076,7 @@ function renderAdmin(d) {
   adminNames = {};
   if (d.resetHour != null && document.activeElement !== document.getElementById('reset-hour'))
     document.getElementById('reset-hour').value = String(d.resetHour);
+  if (d.missOut && document.activeElement !== document.getElementById('miss-out')) document.getElementById('miss-out').value = String(d.missOut);
   if (d.entryCode && document.activeElement !== document.getElementById('new-entry')) document.getElementById('new-entry').value = d.entryCode;
   renderChats(d.chats || []);
   renderNotice(d.notice); renderNoticeRooms();
@@ -1929,21 +2087,23 @@ function renderAdmin(d) {
         '<span style="flex:0 0 auto;"><button class="green" onclick="adminApprove(\'' + w.id + '\')">승인</button> ' +
         '<button class="gray" onclick="adminReject(\'' + w.id + '\')">거절</button></span></div>';
     }).join('') || '<div class="hint">없음</div>');
-  html += '<h3>대기 목록</h3>' + (d.waiting.filter(function(w){ return w.status === '대기'; })
+  html += '<h3>대기 목록' + (d.waitTeam && d.waitTeam.members.length > 1 ? '<button class="soft-sky h-btn" onclick="openRoom(WAIT_ROOM)">대기방 보기</button>' : '') + '</h3>' + (d.waiting.filter(function(w){ return w.status === '대기'; })
     .map(function(w, i) {
       adminNames[w.id] = w.nickname;
-      return '<div class="row">' + who(w.nickname, '', '', i + 1) +
-        '<button class="orange" onclick="adminDeleteWaiting(\'' + esc(w.id) + '\')">삭제</button></div>';
+      return '<div class="row">' + who(w.nickname, '', w.since ? waitTime(w.since) : '', i + 1) +
+        '<span style="flex:0 0 auto;"><button class="green" onclick="openPlace(\'' + esc(w.id) + '\')">팀지정</button> ' +
+        '<button class="orange" onclick="adminDeleteWaiting(\'' + esc(w.id) + '\')">삭제</button></span></div>';
     })
     .join('') || '<div class="hint">없음</div>');
-  html += '<h3>12시간 이내 자동 탈퇴 대상</h3>' + (d.soonLeave.map(function(m) {
-      return '<div class="row">' + who(m.nickname, m.team) + '</div>';
+  html += '<h3>누락된 팀원</h3>' + (d.soonLeave.map(function(m) {
+      return '<div class="row">' + who(m.nickname, m.team, '', 0, tags(m)) + '<button class="soft-sky" data-key="' + esc(teamKey(m.team)) + '" onclick="openRoom(this.dataset.key)">팀방</button></div>';
     }).join('') || '<div class="hint">없음</div>');
-  html += '<h3>빈자리</h3>' + (d.vacancies.map(function(v) {
-      return '<div class="row"><span>' + esc(v.team) + '</span><span>' + v.count + '/4</span></div>';
+  html += '<h3>빈자리</h3>' + (d.teams.filter(function(t){ return t.members.length < 4; }).map(function(t) {
+      return '<div class="row"><span>' + esc(t.name) + ' · ' + t.members.length + '/4</span><button class="green" data-key="' + esc(teamKey(t.name)) + '" onclick="openSeat(this.dataset.key)">넣기</button></div>';
     }).join('') || '<div class="hint">없음</div>');
   document.getElementById('admin-body').innerHTML = html;
   renderTeams();
+  if (isShown('view-room')) renderRoomView();
   renderRooms();
   renderApps();
   renderAidOften(d.aidOften || []);
@@ -1958,6 +2118,12 @@ function renderAdmin(d) {
       esc(String(e.at).slice(0, 10)) + '</span></div>';
   }).join('');
   document.getElementById('admin-logs').innerHTML = html;
+}
+
+/** 기다린 시간. 예: 1일 03시간 */
+function waitTime(iso) {
+  var h = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 3600000));
+  return Math.floor(h / 24) + '일 ' + ('0' + h % 24).slice(-2) + '시간';
 }
 
 /* ---- 전체 공지 ---- */
@@ -2130,11 +2296,15 @@ function tgOff() { if (confirm('텔레그램 알림을 끊을까요?')) adminCal
 var ROOMS = ['01', '02', 'A', 'V', 'K', 'S', 'C'];
 // 팀 이름에 방 표시가 없거나 다른 팀
 var ROOM_FIX = [['올팜 07팀(소다', '01'], ['올팜 02팀(올팜칭구', '02'], ['올팜 03팀(Yemin', 'C']];
-function roomName(r) { return r === 'all' ? '전체팀' : r === 'etc' ? '기타' : r + (/\d/.test(r) ? '번방' : '방'); }
+var WAIT_ROOM = '대기방'; // 정식 팀을 기다리며 함께 눌러 주는 곳
+/** 팀원이 바뀌어도 그대로인 팀 이름. 예: V방 3팀 */
+function teamKey(team) { return String(team || '').replace(/\(.*$/, '').trim(); }
+function roomName(r) { return r === 'all' ? '전체팀' : r === 'wait' ? WAIT_ROOM : r === 'etc' ? '기타' : r + (/\d/.test(r) ? '번방' : '방'); }
 /** 팀 이름에서 방 찾기: 괄호 속 닉네임은 빼고 '2번방', '01+', 'A+', 'K방' 같은 표시를 봄 */
 /** 방 표시 옆에 쓸 때는 앞의 방 이름을 뺌 */
 function teamName(team) { return team.replace(/^(0[12]번방|[AVKSC]방) (?=\d+팀)/, ''); }
 function roomOf(team) {
+  if (team === WAIT_ROOM) return 'wait';
   var h = team.match(/^(0[12]|[AVKSC]|신규)(번방|방)? \d+팀/);
   if (h) return h[1] === '신규' ? 'etc' : h[1];
   for (var i = 0; i < ROOM_FIX.length; i++) if (team.indexOf(ROOM_FIX[i][0]) === 0) return ROOM_FIX[i][1];
@@ -2159,13 +2329,13 @@ function renderTeams() {
     return q ? t.members.some(function(m){ return matchScore(q, m.nickname) > 0; }) : room === 'all' || t.room === room;
   });
   document.getElementById('admin-teams').innerHTML = list.map(function(t) {
-    return '<div class="team-box"><div class="team-name"><span class="room-tag">' + roomName(t.room) + '</span>' +
-      esc(teamName(t.name)) + ' (' + t.members.length + '/4)</div>' +
+    return '<div class="team-box"><div class="team-name"><span><span class="room-tag">' + roomName(t.room) + '</span>' +
+      esc(teamName(t.name)) + ' (' + t.members.length + '/4)</span><button class="soft-sky" data-key="' + esc(teamKey(t.name)) + '" onclick="openRoom(this.dataset.key)">팀방</button></div>' +
       t.members.map(function(m) {
         adminNames[m.id] = m.nickname;
         var hit = q && matchScore(q, m.nickname) > 0;
         return '<div class="row"><span class="who"><b' + (hit ? ' class="hit"' : '') + '>' + esc(m.nickname) + '</b>' +
-          (m.app ? '<em>📱</em>' : '') + (m.pinSet ? '' : '<em>비번 미등록</em>') + '</span>' +
+          (m.app ? '<em>📱</em>' : '') + (m.pinSet ? '' : '<em>비번 미등록</em>') + tags(m) + '</span>' +
           '<span style="flex:0 0 auto;"><button class="yellow" onclick="adminResetPin(\'' + esc(m.id) + '\')">비번 초기화</button> ' +
           '<button class="orange" onclick="adminDelete(\'' + esc(m.id) + '\')">삭제</button></span></div>';
       }).join('') + '</div>';
@@ -2183,10 +2353,13 @@ function adminCall(action, extra, okMsg, change) {
     if (!res.ok) { failed(res.error); return; }
     adminBusy--;
     if (res.data && !adminBusy) { store('olpam_admin_view', res.data); renderAdmin(res.data); } // 연달아 누르면 마지막 결과만 반영
-    if (okMsg) toast(okMsg);
+    if (res.msg || okMsg) toast(res.msg || okMsg);
   }).catch(function(){ failed(NET_ERR); });
 }
-function dropWaiting(id) { return function(d){ d.waiting = d.waiting.filter(function(w){ return w.id !== id; }); }; }
+function dropWaiting(id) { return function(d){
+  d.waiting = d.waiting.filter(function(w){ return w.id !== id; });
+  if (d.waitTeam) d.waitTeam.members = d.waitTeam.members.filter(function(m){ return m.id !== id; });
+}; }
 function adminApprove(id) {
   adminCall('adminApprove', { memberId: id }, '승인했어요.', function(d) {
     d.waiting.forEach(function(w){ if (w.id === id) w.status = '대기'; });
@@ -2210,6 +2383,217 @@ function adminDelete(id) {
     });
   });
 }
+
+/* ---- 팀방: 방장이 비밀번호 없이 모든 팀을 다니며 링크를 눌러 주고, 팀원을 바꾸고, 그 팀에만 공지 ---- */
+var rvKey = '', rvFill = {};
+/** 방·번호 순서. 대기방에 사람이 있으면 맨 뒤 */
+function allTeams() {
+  if (!adminD) return [];
+  var order = ROOMS.concat('etc'), no = function(t){ return Number((teamKey(t.name).match(/(\d+)\s*팀/) || [])[1]) || 0; };
+  return adminD.teams.slice().sort(function(a, b){ return order.indexOf(roomOf(a.name)) - order.indexOf(roomOf(b.name)) || no(a) - no(b); })
+    .concat(adminD.waitTeam && adminD.waitTeam.members.length ? adminD.waitTeam : []);
+}
+function teamOfKey(key) { return allTeams().filter(function(t){ return teamKey(t.name) === key; })[0]; }
+/** 사람 찾기: { m: 사람, t: 지금 팀 } */
+function findPerson(id) {
+  var hit = null;
+  allTeams().forEach(function(t){ t.members.forEach(function(m){ if (m.id === id) hit = { m: m, t: t }; }); });
+  return hit;
+}
+function openRoom(key) {
+  adminToken = getAdminToken();
+  if (!adminD) { var saved = load('olpam_admin_view', null); if (saved && saved.teams) renderAdmin(saved); }
+  rvKey = key || rvKey || load('olpam_rv', '');
+  document.getElementById('rv-search').value = ''; renderRvFound();
+  show('view-room'); renderRoomView(); loadAdmin();
+}
+function goRoom(key) {
+  rvKey = key; document.getElementById('rv-search').value = ''; renderRvFound();
+  renderRoomView(); window.scrollTo(0, 0);
+}
+function stepRoom(n) {
+  var list = allTeams(), at = list.map(function(t){ return teamKey(t.name); }).indexOf(rvKey);
+  if (list.length) goRoom(teamKey(list[(at + n + list.length) % list.length].name));
+}
+function pickRvRoom() {
+  var room = document.getElementById('rv-room').value;
+  var t = allTeams().filter(function(t){ return roomOf(t.name) === room; })[0];
+  if (t) goRoom(teamKey(t.name));
+}
+function fillSelect(id, html, value) { // 고르는 중에 목록이 닫히지 않게 바뀐 것이 있을 때만
+  var el = document.getElementById(id);
+  if (rvFill[id] !== html) { el.innerHTML = html; rvFill[id] = html; }
+  el.value = value;
+}
+function renderRoomView() {
+  var list = allTeams(), t = teamOfKey(rvKey) || list[0];
+  if (!t) { document.getElementById('rv-mates').innerHTML = '<div class="hint" style="padding:20px 0;">불러오는 중…</div>'; return; }
+  rvKey = teamKey(t.name); store('olpam_rv', rvKey);
+  var room = roomOf(t.name), wait = room === 'wait', n = t.members.length, boss = bossDay();
+  fillSelect('rv-room', ROOMS.concat('etc', 'wait').map(function(r) {
+    var c = list.filter(function(x){ return roomOf(x.name) === r; }).length;
+    return c ? '<option value="' + r + '">' + roomName(r) + (r === 'wait' ? '' : ' (' + c + '팀)') + '</option>' : '';
+  }).join(''), room);
+  fillSelect('rv-team', list.filter(function(x){ return roomOf(x.name) === room; }).map(function(x) {
+    return '<option value="' + esc(teamKey(x.name)) + '">' + (wait ? n + '명' : esc(teamName(x.name))) + '</option>';
+  }).join(''), rvKey);
+  document.getElementById('rv-title').textContent = rvKey;
+  document.getElementById('rv-sum').textContent = n > 1 ? '오늘 서로 누른 링크 ' + t.members.reduce(function(s, m){ return s + (m.did || 0); }, 0) + '/' + n * (n - 1) : '';
+  var html = t.members.map(function(m) {
+    var id = esc(m.id), link = m.link || '', ok = LINK_RE.test(link), did = boss.ids.indexOf(m.id) >= 0 || (adminD.day === boss.day && m.boss);
+    var w = wait && adminD.waiting.filter(function(x){ return x.id === m.id; })[0];
+    return '<div class="mate"><div class="name"><span>' + esc(m.nickname) + '</span>' + tags(m) + '<button class="fix" onclick="openSwap(\'' + id + '\')">' + (wait ? '팀지정' : '바꾸기') + '</button></div>' +
+      '<div class="rv-sub">' + (w && w.since ? '대기 ' + waitTime(w.since) + ' · ' : '') + (m.pinSet ? '오늘 누름 ' + (m.did || 0) + '/' + (n - 1) : '비번 미등록') + ' · 받음 ' + (m.got || 0) + '/' + (n - 1) + '</div>' +
+      '<a class="press ' + (did ? 'pressed' : 'green') + '" id="boss-' + id + '" href="' + (ok ? esc(link) : '#') + '" target="_blank" rel="noopener" onclick="return pressBoss(\'' + id + '\',' + ok + ')">' +
+      '<span>비료 링크 눌러주기</span><span class="state">' + (did ? '오늘 누름 ✓' : '누르기') + '</span></a></div>';
+  }).join('');
+  if (!wait) for (var i = n; i < 4; i++) html += '<button class="seat" onclick="openSeat(rvKey)">＋ 빈자리에 팀원 넣기</button>';
+  document.getElementById('rv-mates').innerHTML = html;
+  document.getElementById('rv-notice-title').textContent = '📢 ' + rvKey + '에만 공지';
+  var note = t.notice;
+  document.getElementById('rv-notice').innerHTML = note ? '<div class="notice-now">' + esc(note.text) + '</div><div class="notice-bar"><span>✓ ' + ago(note.at) + ' · 확인 ' + note.seen + '/' + n + '명</span>' +
+    '<button class="soft-gray" onclick="offTeamNotice()">내리기</button></div>' : '';
+}
+/** 닉네임으로 팀방 찾기 */
+function renderRvFound() {
+  var q = document.getElementById('rv-search').value.trim(), list = [];
+  if (q) allTeams().forEach(function(t){ t.members.forEach(function(m){ var s = matchScore(q, m.nickname); if (s) list.push({ m: m, t: t, s: s }); }); });
+  document.getElementById('rv-found').innerHTML = !q ? '' : list.sort(function(a, b){ return b.s - a.s; }).slice(0, 8).map(function(x) {
+    return '<button class="person" data-key="' + esc(teamKey(x.t.name)) + '" onclick="goRoom(this.dataset.key)"><span>' + esc(x.m.nickname) + '<small>' + esc(x.t.name) + '</small></span><span>›</span></button>';
+  }).join('') || '<div class="hint" style="padding:12px 0 4px;">검색 결과 없음</div>';
+}
+/* 방장이 눌러 준 기록: 앱으로 넘어가기 전에 먼저 저장하고, 전송이 확인될 때까지 다시 보냄 */
+function bossDay() {
+  var h = adminD && adminD.resetHour != null ? adminD.resetHour : 4, day = new Date(Date.now() + (9 - h) * 3600000).toISOString().slice(0, 10), p = load('olpam_boss', null);
+  return p && p.day === day ? p : { day: day, ids: [], wait: [] };
+}
+function pressBoss(id, ok) {
+  if (!ok) { toast('링크가 올바르지 않아요. 본인링크변경을 부탁해 주세요.'); return false; }
+  var p = bossDay();
+  if (p.ids.indexOf(id) < 0) p.ids.push(id);
+  if (p.wait.indexOf(id) < 0) p.wait.push(id);
+  store('olpam_boss', p);
+  var el = document.getElementById('boss-' + id);
+  el.classList.remove('green'); el.classList.add('pressed'); el.querySelector('.state').textContent = '오늘 누름 ✓';
+  flushBoss();
+  return true;
+}
+function flushBoss() {
+  if (!getAdminToken()) return;
+  bossDay().wait.forEach(function(id) {
+    var key = 'boss-' + id;
+    if (sending[key] && Date.now() - sending[key] < 15000) return;
+    sending[key] = Date.now();
+    api('adminPress', { adminToken: getAdminToken(), memberId: id }, true).then(function(res) {
+      delete sending[key];
+      if (!res.ok) return;
+      var p = bossDay(); p.wait = p.wait.filter(function(x){ return x !== id; }); store('olpam_boss', p);
+    }).catch(function(){ delete sending[key]; });
+  });
+}
+function sendTeamNotice() {
+  var box = document.getElementById('rv-text'), text = box.value.trim(), key = rvKey;
+  if (!text) { toast('공지할 글을 적어 주세요.'); return; }
+  if (!confirm(key + ' 팀원에게만 공지할까요?')) return;
+  box.value = '';
+  adminCall('adminTeamNotice', { team: key, text: text }, key + '에 공지했어요.', function(){ teamOfKey(key).notice = { text: text, at: new Date().toISOString(), seen: 0 }; });
+}
+function offTeamNotice() {
+  var key = rvKey;
+  if (confirm('공지를 내릴까요?')) adminCall('adminTeamNotice', { team: key, text: '' }, '내렸어요.', function(){ teamOfKey(key).notice = null; });
+}
+
+/* ---- 팀원 바꾸기 창. 이름을 고르면 아래에 결과가 보이고, 버튼을 눌러야 바뀜 ---- */
+// id: 옮길 사람, key: 그 사람의 팀(또는 채울 빈자리), pick: 고른 사람이나 빈자리
+var sw = null;
+function openSwapWith(s) {
+  if (adminD && !adminD.waitTeam) { toast('잠시만요. 불러오는 중이에요.'); loadAdmin(); return; }
+  sw = s; sw.pick = null;
+  var room = roomOf(s.key); sw.room = room === 'wait' ? load('olpam_sw_room', '01') : room;
+  document.getElementById('sw-search').value = '';
+  renderSwap(); openModal('swap-modal'); document.getElementById('sw-body').scrollTop = 0;
+}
+function openSwap(id) { var p = findPerson(id); if (p) openSwapWith({ id: id, key: teamKey(p.t.name) }); }
+function openPlace(id) {
+  if (findPerson(id)) openSwap(id); else { toast('잠시 뒤에 다시 눌러 주세요.'); loadAdmin(); } // 방금 들어온 대기자
+}
+function openSeat(key) { openSwapWith({ id: '', key: key }); }
+function pickSwapRoom(r) { sw.room = r; store('olpam_sw_room', r); renderSwap(); }
+function pickSwap(el) {
+  var d = el.dataset, same = sw.pick && sw.pick.id === (d.id || '') && sw.pick.key === (d.key || '');
+  sw.pick = same ? null : { id: d.id || '', key: d.key || '' };
+  renderSwap();
+}
+function renderSwap() {
+  var me = sw.id && findPerson(sw.id), from = sw.key, wait = from === WAIT_ROOM, pick = sw.pick, q = document.getElementById('sw-search').value.trim();
+  if (sw.id && !me) { closeModal('swap-modal'); return; }
+  var chip = function(m, small, cls) {
+    return '<button class="' + (cls || '') + (pick && pick.id === m.id ? ' on' : '') + '" data-id="' + esc(m.id) + '" onclick="pickSwap(this)">' + esc(m.nickname) + (small ? '<small>' + esc(small) + '</small>' : '') + '</button>';
+  };
+  var others = allTeams().filter(function(t){ return teamKey(t.name) !== from; }), html = '';
+  var waiters = wait ? [] : adminD.waitTeam.members, since = {};
+  adminD.waiting.forEach(function(w){ since[w.id] = w.since; });
+  if (q) {
+    var hits = [];
+    others.forEach(function(t){ t.members.forEach(function(m){ var s = matchScore(q, m.nickname); if (s) hits.push({ m: m, t: t, s: s }); }); });
+    html = '<div class="chips" style="padding-top:10px;">' + (hits.sort(function(a, b){ return b.s - a.s; }).slice(0, 24).map(function(x) {
+      var w = x.t === adminD.waitTeam; return chip(x.m, w ? '대기 ' + waitTime(since[x.m.id]) : teamKey(x.t.name), w ? 'wait' : '');
+    }).join('') || '<div class="hint" style="padding:10px 2px;">검색 결과 없음</div>') + '</div>';
+  } else {
+    if (!wait) html += '<div class="sw-h">대기 중</div>' + (waiters.length ? '<div class="chips">' + waiters.map(function(m){ return chip(m, waitTime(since[m.id]), 'wait'); }).join('') + '</div>' : '<div class="hint" style="text-align:left;padding:0 2px;">없음</div>');
+    var rooms = ROOMS.concat('etc').filter(function(r){ return others.some(function(t){ return roomOf(t.name) === r; }); });
+    if (rooms.indexOf(sw.room) < 0) sw.room = rooms[0];
+    html += '<div class="sw-h">' + (wait ? '팀 고르기' : '다른 팀') + '</div><div class="rooms">' + rooms.map(function(r) {
+      return '<button class="' + (r === sw.room ? 'on' : '') + '" onclick="pickSwapRoom(\'' + r + '\')">' + roomName(r) + '</button>';
+    }).join('') + '</div>' + others.filter(function(t){ return roomOf(t.name) === sw.room; }).map(function(t) {
+      var key = teamKey(t.name), open = sw.id && t.members.length < 4;
+      return '<div class="sw-team"><b>' + esc(key) + '</b><div class="chips">' + t.members.map(function(m){ return chip(m, m.miss ? '누락 ' + m.miss + '/' + adminD.missOut : ''); }).join('') +
+        (open ? '<button class="empty' + (pick && pick.key === key ? ' on' : '') + '" data-key="' + esc(key) + '" onclick="pickSwap(this)">＋ 빈자리</button>' : '') + '</div></div>';
+    }).join('');
+  }
+  var name = me ? esc(me.m.nickname) : '';
+  document.getElementById('sw-title').innerHTML = me ? name + ' 님 ' + (wait ? '팀 지정' : '바꾸기') : esc(from) + ' 빈자리';
+  document.getElementById('sw-body').innerHTML = html;
+  var foot = '', p = pick && pick.id && findPerson(pick.id);
+  if (p) {
+    var nick = esc(p.m.nickname), pKey = esc(teamKey(p.t.name));
+    foot = '<div class="sw-go">' + (me ? name + ' ⇄ ' + nick + '<small>' + name + ' → ' + pKey + ' · ' + nick + ' → ' + esc(from) + '</small>' : nick + ' → ' + esc(from)) + '</div><button class="green" onclick="doSwap()">' + (me ? '바꾸기' : '넣기') + '</button>';
+  } else if (pick && pick.key) foot = '<div class="sw-go">' + name + ' → ' + esc(pick.key) + '</div><button class="green" onclick="doSwap()">옮기기</button>';
+  else if (me && !wait) foot = '<div class="pair"><button class="soft-lilac" onclick="toWaitRoom()">대기방으로</button><button class="soft-rose" onclick="dropMember()">팀에서 삭제</button></div>' +
+    '<button class="back-link" onclick="loginAs()">이 닉네임으로 로그인</button>';
+  document.getElementById('sw-foot').innerHTML = foot;
+  document.getElementById('sw-foot').classList.toggle('hidden', !foot);
+}
+/** 화면에서 먼저 옮김. 정확한 결과는 서버 응답으로 다시 그림 */
+function putPerson(d, id, key, at) {
+  var all = d.teams.concat(d.waitTeam), p = null;
+  if (!findPerson(id) || !all.some(function(x){ return teamKey(x.name) === key; })) return;
+  all.forEach(function(t){ t.members = t.members.filter(function(m){ if (m.id === id) p = m; return m.id !== id; }); });
+  d.waiting = d.waiting.filter(function(w){ return w.id !== id; });
+  var t = all.filter(function(x){ return teamKey(x.name) === key; })[0];
+  p.miss = 0; t.members.splice(at == null ? 9 : at, 0, p);
+  if (key === WAIT_ROOM) d.waiting.push({ id: id, nickname: p.nickname, status: '대기', since: new Date().toISOString() }); else p.tag = '팀전입';
+  d.teams.forEach(function(x){ x.name = teamKey(x.name) + '(' + x.members.map(function(m){ return m.nickname; }).join(', ') + ')'; });
+}
+function doSwap() {
+  var s = sw, pick = s.pick;
+  closeModal('swap-modal');
+  if (s.id && pick.id) {
+    var a = findPerson(s.id), b = findPerson(pick.id), ka = a && teamKey(a.t.name), kb = b && teamKey(b.t.name);
+    if (!a || !b) { toast('그사이 명단이 바뀌었어요. 다시 골라 주세요.'); return; }
+    var ia = a.t.members.indexOf(a.m), ib = b.t.members.indexOf(b.m);
+    adminCall('adminSwap', { a: s.id, b: pick.id }, '', function(d){ putPerson(d, s.id, kb, ib); putPerson(d, pick.id, ka, ia); });
+  } else seatTo(s.id || pick.id, s.id ? pick.key : s.key);
+}
+function seatTo(id, key) { adminCall('adminSeat', { memberId: id, team: key }, '', function(d){ putPerson(d, id, key); }); }
+function toWaitRoom() { closeModal('swap-modal'); seatTo(sw.id, WAIT_ROOM); }
+function dropMember() { closeModal('swap-modal'); if (!findPerson(sw.id)) return; adminNames[sw.id] = findPerson(sw.id).m.nickname; adminDelete(sw.id); }
+function loginAs() {
+  closeModal('swap-modal');
+  if (!people.some(function(p){ return p.id === sw.id; })) { var x = findPerson(sw.id); people = people.concat({ id: sw.id, nickname: x.m.nickname, team: x.t.name, pinSet: x.m.pinSet }); }
+  pickPerson(sw.id, true);
+}
+
 function adminSetEntry() {
   var code = document.getElementById('new-entry').value.trim();
   if (!code) { toast('초대번호를 입력해 주세요.'); return; }
@@ -2220,6 +2604,11 @@ function adminSetResetHour() {
   var h = document.getElementById('reset-hour').value;
   toast('저장하는 중…');
   adminCall('adminSetResetHour', { hour: h }, '매일 ' + hourName(Number(h)) + '에 초기화돼요.', function(d){ d.resetHour = Number(h); });
+}
+function adminSetMissOut() {
+  var n = Number(document.getElementById('miss-out').value), now = adminD.soonLeave.filter(function(m){ return m.miss >= n; }).length;
+  if (confirm(n + '일 연속 안 누르면 새벽에 자동으로 빠지게 할까요?' + (now ? '\n지금 누락 ' + n + '회인 ' + now + '명은 바로 빠져요.' : ''))) adminCall('adminSetMissOut', { days: n }, n + '일 연속으로 바꿨어요.', function(d){ d.missOut = n; });
+  else document.getElementById('miss-out').value = String(adminD.missOut || 3);
 }
 function hourName(h) {
   return (h < 6 ? '새벽 ' : h < 12 ? '오전 ' : h < 18 ? '오후 ' : '밤 ') + (h === 0 ? 12 : h > 12 ? h - 12 : h) + '시';
