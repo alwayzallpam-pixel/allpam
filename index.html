@@ -201,12 +201,23 @@
   .install-bar small { display:block; font-size:13px; font-weight:700; color:#5c7261; letter-spacing:-.3px; }
   .install-bar button { flex:0 0 auto; width:auto; min-height:46px; margin:0; padding:0 19px; font-size:17px; box-shadow:0 3px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.4); }
   .install-bar .x { min-height:46px; padding:0 9px; background:none; box-shadow:none; color:#7d8c80; font-size:17px; text-shadow:none; }
+  .next-bar { position:fixed; left:50%; bottom:calc(12px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:6; display:flex; align-items:center; gap:12px; width:calc(100% - 28px); max-width:452px; min-height:66px; padding:8px 10px 8px 24px; border-radius:999px; background:linear-gradient(180deg,#63d96b 0%,#35b44e 55%,#24963f 100%); color:#fff; text-decoration:none; text-shadow:0 1px 2px rgba(0,0,0,.25); box-shadow:0 5px 0 #1b7a33,0 12px 24px rgba(0,60,30,.34),inset 0 2px 0 rgba(255,255,255,.45); }
+  .next-bar:active { transform:translate(-50%,4px); box-shadow:0 1px 0 #1b7a33,0 4px 10px rgba(0,60,30,.3); } .next-bar .w { flex:1; min-width:0; } .next-bar small { display:block; font-size:13px; font-weight:800; opacity:.95; } .next-bar b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:20px; font-weight:900; letter-spacing:-.4px; line-height:1.25; }
+  .next-bar .n { flex:0 0 auto; padding:11px 16px; border-radius:999px; background:#fff; color:#17803a; font-size:15.5px; font-weight:900; text-shadow:none; }
+  body.with-next::after { content:''; position:fixed; left:0; right:0; bottom:0; z-index:5; height:calc(112px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(232,247,228,0),rgba(232,247,228,.96) 42%); pointer-events:none; }
+  body.with-next .wrap { padding-bottom:124px; } body.with-next #toast { bottom:104px; }
   body.with-bar .wrap { padding-bottom:120px; } body.with-bar #toast { bottom:108px; }
   .title-row { gap:10px; }
   /* 핸드폰 알림 */
   #top-logo { position:relative; }
-  .bell { position:absolute; right:0; top:0; z-index:3; width:46px; height:46px; min-height:46px; margin:0; padding:0; border-radius:50%; background:rgba(255,255,255,.94); box-shadow:0 4px 12px rgba(0,60,40,.22); font-size:22px; text-shadow:none; }
-  .bell.off::after { content:''; position:absolute; left:10px; right:10px; top:21px; height:3px; border-radius:3px; background:#d64545; transform:rotate(-42deg); box-shadow:0 0 0 1.5px #fff; }
+  .top-btns { position:absolute; right:-4px; top:0; z-index:3; display:flex; gap:4px; }
+  .tb { display:flex; flex-direction:column; align-items:center; gap:4px; width:54px; min-height:0; margin:0; padding:0; border-radius:12px; background:none; box-shadow:none; color:#0b4a24; text-decoration:none; text-shadow:0 1px 0 rgba(255,255,255,.75); }
+  .tb:active { transform:scale(.94); box-shadow:none; }
+  .tb i { position:relative; display:flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.94); box-shadow:0 4px 12px rgba(0,60,40,.22); font-size:22px; font-style:normal; text-shadow:none; }
+  .tb small { font-size:11px; font-weight:900; line-height:1.2; letter-spacing:-.6px; white-space:nowrap; }
+  .talk i { background:#fee500; } .talk svg { width:27px; height:27px; } .talk path { fill:#3b1e1e; } .talk circle { fill:#fee500; }
+  .talk.new i::after { content:''; position:absolute; right:0; top:0; width:13px; height:13px; border:2px solid #fff; border-radius:50%; background:#e5383b; }
+  .bell.off i::after { content:''; position:absolute; left:10px; right:10px; top:21px; height:3px; border-radius:3px; background:#d64545; transform:rotate(-42deg); box-shadow:0 0 0 1.5px #fff; }
   .bell-list { margin:10px 0 16px; padding:4px 16px; border-radius:18px; background:#f1f9ec; text-align:left; }
   .bell-list > * { display:flex; align-items:center; gap:11px; width:100%; min-height:56px; margin:0; padding:9px 0; border-radius:0; background:none; box-shadow:none; text-shadow:none; text-align:left; font-size:17px; font-weight:800; color:#173d1e; border-bottom:1px solid #dcebd2; }
   .bell-list > :last-child { border-bottom:0; } .bell-list > button:active { transform:none; box-shadow:none; opacity:.7; }
@@ -410,7 +421,7 @@
   .chip.ask { margin-left:auto; background:#fff; color:#2c6f8f; border:1.5px solid #b5d9ea; }
   .mine-open { position:relative; overflow:visible; }
   .old-badge { position:absolute; left:50%; top:-15px; padding:3px 8px 4px; border:2px solid #fff; border-radius:99px; background:#e5383b; color:#fff; font-size:11px; font-weight:900; line-height:1.2; letter-spacing:-.4px; white-space:nowrap; text-shadow:none; box-shadow:0 2px 6px rgba(120,0,0,.32); transform:translateX(-50%); animation:bob 1.5s ease-in-out infinite alternate; pointer-events:none; }
-  #top-mat.has-old { margin-top:20px; } @media (max-width:350px) { .old-badge { left:calc(50% + 9px); } }
+  #top-mat.has-old { margin-top:24px; } @media (max-width:350px) { .old-badge { left:calc(50% + 9px); } }
   @keyframes bob { from { transform:translate(-50%,1px); } to { transform:translate(-50%,-5px); } }
   /* 신청 전 안내사항 */
   #rule-modal { overflow-y:auto; padding:8px 18px; } #rule-modal .modal { margin:46px auto 4px; padding:50px 18px 8px; } #rule-modal .pop-title { margin:4px 0 0; } #rule-modal button { margin-bottom:0; } #rule-modal .back-link { min-height:44px; margin-top:4px; }
@@ -418,8 +429,17 @@
   .rules i { flex:0 0 27px; height:27px; margin-top:1px; border-radius:50%; background:#2a9d48; color:#fff; font-style:normal; font-size:15px; font-weight:900; line-height:27px; text-align:center; }
   .rules b { display:block; font-size:16.5px; font-weight:900; letter-spacing:-.4px; color:#173d1e; word-break:keep-all; } .rules small { display:block; margin-top:2px; font-size:14px; font-weight:600; line-height:1.42; color:#55675a; word-break:keep-all; }
   .rules .warn { background:#fff1ee; } .rules .warn i { background:#e2574a; } .rules .warn b { color:#a5301f; } .card-title small { font-size:14.5px; font-weight:800; color:#5f7564; }
+  .got { display:flex; align-items:center; gap:7px; margin:0 0 9px; font-size:14px; font-weight:800; color:#55705a; } .got .dots b { width:11px; height:11px; margin-right:4px; } .mate.came .got { color:#2c5f8f; } .mate.came .got .dots b { background:#fff; } .mate.came .got .dots b.y { background:#2aa84a; }
+  #admin-talk .row:last-child { border-bottom:0; } .got.all { color:#137033; } .rv-sub .dots { margin:0 2px 0 5px; } .rv-sub .dots b { width:9px; height:9px; } .row em.got-n { padding:2px 8px; border-radius:99px; background:#eef2ea; color:#55705a; font-weight:900; } .row em.got-n.all { background:#d9f3dc; color:#137033; }
+  /* 카톡방 안내 */
+  .pop-face.kakao { background:#fee500; } .pop-face.kakao svg { display:block; width:54px; height:54px; margin:15px auto 0; } .pop-face.kakao path { fill:#3b1e1e; } .pop-face.kakao circle { fill:#fee500; }
+  .talk-row { display:flex; align-items:center; gap:10px; margin:9px 0; padding:10px 10px 10px 15px; border-radius:18px; background:#fffbe0; border:1.5px solid #f6e58a; text-align:left; } .talk-row > span { flex:1; min-width:0; } .talk-row small { display:block; font-size:13px; font-weight:800; color:#7c6b2a; } .talk-row b { display:block; font-size:19px; font-weight:900; color:#33260a; overflow-wrap:anywhere; } .talk-row.pw b { font-size:26px; letter-spacing:3px; }
+  .talk-row button { flex:0 0 62px; width:62px; min-height:42px; margin:0; padding:0; border-radius:14px; background:#fff; color:#5a4300; border:1.5px solid #ecd96f; box-shadow:none; text-shadow:none; font-size:15px; } .talk-row button:active { transform:none; opacity:.7; }
+  .talk-team { color:#1240b5; font-size:27px; } .talk-tip { margin:2px 0 14px; font-size:14px; font-weight:700; color:#6b7560; } .talk-go { display:flex; align-items:center; justify-content:center; min-height:58px; border-radius:999px; background:#fee500; color:#33200a; font-size:18px; font-weight:900; text-decoration:none; box-shadow:0 5px 0 #d9c200,0 9px 16px rgba(90,70,0,.18); } .talk-go:active { transform:translateY(4px); box-shadow:0 1px 0 #d9c200; }
+  #talk-modal .back-link { min-height:44px; margin:10px 0 0; } .talk-set { display:flex; gap:8px; } .talk-set input:first-child { flex:1 1 0; min-width:0; } .talk-set input:last-child { flex:0 0 112px; width:112px; min-width:0; text-align:center; }
   .alone { margin:14px 0 4px; padding:22px 14px; border-radius:20px; border:2px dashed #b9d9ae; text-align:center; font-size:16px; font-weight:800; color:#3f5c42; }
-  #top-mat { gap:7px; } #top-mat button { flex:1 1 auto; padding:0 9px; font-size:clamp(13.5px,4vw,15.5px); letter-spacing:-.6px; } .mine-open { width:auto; min-height:42px; margin:0; background:linear-gradient(180deg,#59bdf5,#2b93dc); }
+  #top-mat { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:12px 0 12px; } #top-mat button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:100%; height:70px; min-height:70px; margin:0; padding:0; border-radius:20px; font-size:clamp(13.5px,3.9vw,15.5px); line-height:1.2; letter-spacing:-.6px; } #top-mat i { display:flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,.93); font-size:18px; line-height:1; text-shadow:none; }
+  .mine-open { background:linear-gradient(180deg,#59bdf5,#2b93dc); }
   #toast { white-space:pre-line; }
   /* 본인 링크 변경 */
   #mine-modal label.field { text-align:left; } #mine-modal input { margin:5px 0; } #mine-modal .err { margin:6px 0 2px; }
@@ -462,14 +482,17 @@
 <div class="wrap">
   <nav class="switch hidden" id="switch" aria-label="화면 이동"></nav>
   <div id="top-logo">
-    <button class="bell hidden" id="bell" aria-label="알림" onclick="openBell()">🔔</button>
+    <div class="top-btns">
+      <a class="tb talk hidden" id="talk" target="_blank" rel="noopener" onclick="return openTalk()"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 5h16a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5h-8l-5.4 4.6c-.6.5-1.6.1-1.6-.8V23H8a5 5 0 0 1-5-5v-8a5 5 0 0 1 5-5z"/><circle cx="10.5" cy="14" r="2"/><circle cx="16" cy="14" r="2"/><circle cx="21.5" cy="14" r="2"/></svg></i><small>카톡방이동</small></a>
+      <button class="tb bell hidden" id="bell" onclick="openBell()"><i>🔔</i><small>알림</small></button>
+    </div>
     <div class="sprout">🌱</div>
     <h1>팀올팜</h1>
   </div>
   <div class="sub" id="top-sub">닉네임을 골라 들어가세요.</div>
-  <div class="title-row hidden" id="top-mat"><button class="green aid-open" onclick="openAid()"><i>🙌 </i>비료눌러주기<span class="badge hidden" id="aid-badge"></span></button>
-    <button class="mine-open" onclick="openMine()">내링크변경<span class="old-badge hidden" id="old-badge"></span></button>
-    <button class="orange mat-open" onclick="openMat()"><i>🤝 </i>맞팜<span class="badge hidden" id="mat-badge"></span></button></div>
+  <div class="title-row hidden" id="top-mat"><button class="green aid-open" onclick="openAid()"><i>🙌</i>비료눌러주기<span class="badge hidden" id="aid-badge"></span></button>
+    <button class="mine-open" onclick="openMine()"><i>🔗</i>내링크변경<span class="old-badge hidden" id="old-badge"></span></button>
+    <button class="orange mat-open" onclick="openMat()"><i>🤝</i>맞팜하기<span class="badge hidden" id="mat-badge"></span></button></div>
 
   <!-- 첫 화면 -->
   <section id="view-home">
@@ -637,6 +660,7 @@
       <div class="pick-rooms" id="notice-rooms"></div>
     </div>
     <div class="card" id="admin-body"></div>
+    <div class="card hidden" id="admin-talk"></div>
     <div class="card" id="admin-rooms"></div>
     <div class="card" id="admin-apps"></div>
     <div class="card hidden" id="admin-old"></div>
@@ -650,6 +674,12 @@
     </div>
     <div class="card" id="admin-logs"></div>
     <div class="card">
+      <h3 style="margin-top:0;">카톡방</h3>
+      <select id="talk-room" aria-label="카톡방 고르기" onchange="fillTalkSet()"></select>
+      <div class="talk-set"><input id="talk-url" type="text" inputmode="url" aria-label="카톡방 링크" placeholder="카톡방 링크" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><input id="talk-pw" type="text" maxlength="20" aria-label="들어가기 비번" placeholder="비번" autocomplete="off" autocapitalize="off" autocorrect="off"></div>
+      <button class="green" onclick="adminSetTalk()">카톡방 저장</button>
+      <h3>자동 비료눌러주기</h3>
+      <select id="auto-aid" aria-label="자동 비료눌러주기" onchange="adminSetAuto()"><option value="on">켜기 (오후 3시~밤 11시)</option><option value="off">끄기</option></select>
       <h3>QR선물 받기 링크</h3>
       <input id="qr-link" type="text" inputmode="url" aria-label="QR선물 받기 링크" placeholder="비우면 버튼이 숨겨져요" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
       <div class="err hidden" id="qr-old" style="text-align:left;"></div>
@@ -680,6 +710,19 @@
     <div class="done-title" id="change-title"></div>
     <div class="hint" id="change-hint" style="font-size:16px;font-weight:700;margin-bottom:10px;"></div>
     <button class="green" onclick="ackTeamChanged()">확인</button>
+  </div>
+</div>
+
+<!-- 카톡방 안내 -->
+<div id="talk-modal" class="modal-bg hidden">
+  <div class="modal pop">
+    <div class="pop-face kakao"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 5h16a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5h-8l-5.4 4.6c-.6.5-1.6.1-1.6-.8V23H8a5 5 0 0 1-5-5v-8a5 5 0 0 1 5-5z"/><circle cx="10.5" cy="14" r="2"/><circle cx="16" cy="14" r="2"/><circle cx="21.5" cy="14" r="2"/></svg></div>
+    <div class="pop-title" id="talk-title"></div>
+    <div class="talk-row pw" id="talk-pw-row"><span><small>들어가기 비번</small><b id="talk-code"></b></span><button onclick="copyTalk('talk-code','비번을')">복사</button></div>
+    <div class="talk-row"><span><small>카톡방에서 쓸 이름</small><b id="talk-name"></b></span><button onclick="copyTalk('talk-name','이름을')">복사</button></div>
+    <div class="talk-tip">이 이름으로 들어오면 팀 찾기가 편해요</div>
+    <a class="talk-go" id="talk-go" target="_blank" rel="noopener" onclick="return goTalk()">카톡방 들어가기</a>
+    <button class="back-link" onclick="closeModal('talk-modal')">나중에</button>
   </div>
 </div>
 
@@ -899,6 +942,7 @@
   </div>
 </div>
 <!-- 하단 설치 안내 -->
+<a class="next-bar hidden" id="aid-next" target="_blank" rel="noopener" onclick="return pressNext()"><span class="w"><small>다음 사람</small><b id="aid-next-name"></b></span><span class="n" id="aid-next-left"></span></a>
 <div class="install-bar hidden" id="install-bar">
   <img src="icon-192.png" alt="">
   <span>바탕화면에 설치<small>다음부터 바로 열려요</small></span>
@@ -926,10 +970,10 @@ var CONFIG = {
 };
 
 // 새 파일을 올릴 때마다 바꿈. Code.gs의 APP_VERSION과 같아야 함
-var APP_VERSION = '2027-01-03 팀올팜';
+var APP_VERSION = '2027-01-05 팀올팜';
 var people = [], selected = null, adminToken = '';
 var mateLinks = {}, adminNames = {}; // 버튼에는 회원ID만 넣고 링크·닉네임은 여기서 찾음
-var LINK_RE = /^https:\/\/(alwayzshop\.page\.link|go-alwayz\.ilevit\.com|link\.prod\.ilevit\.com)\/[A-Za-z0-9\-._~%\/?=&+#:]+$/i;
+var LINK_RE = /^https:\/\/(alwayzshop\.page\.link|go-alwayz\.ilevit\.com|link\.prod\.ilevit\.com)\/(?!.*https?:)[A-Za-z0-9\-._~%\/?=&+#:]{3,}$/i;
 var OLD_LINK_RE = /^https:\/\/alwayzshop\.page\.link\//i, OLD_LINK_END = '2027-01-11'; // 이날부터 예전 주소(page.link)는 열리지 않음. Code.gs와 같아야 함
 var LINK_ERR = '올팜 비료 링크가 아니에요. 링크를 다시 확인하고, 계속 안 되면 방장에게 문의해 주세요.';
 var NET_ERR = '연결이 안 돼요. 잠시 후 다시 해주세요.';
@@ -990,7 +1034,7 @@ function show(id) {
   document.getElementById('top-mat').classList.toggle('hidden', id !== 'view-team');
   window.scrollTo(0, 0);
   renderSwitch(); updateInstallUi();
-  document.getElementById('bell').classList.toggle('hidden', id !== 'view-team' && id !== 'view-admin'); renderBell();
+  document.getElementById('bell').classList.toggle('hidden', id !== 'view-team' && id !== 'view-admin'); renderBell(); renderTalk(); renderNext();
   if (id !== 'view-team') wantTeam = false;
   if (id === 'view-team') store('olpam_last', 'team');
   if (id === 'view-admin') store('olpam_last', 'admin');
@@ -1015,7 +1059,7 @@ function closeModal(id) { // 부드럽게 흐려지며 닫힘
 }
 var popIds = []; // 지금 팝업에 보여 준 소식 (그사이 새로 온 것은 다음 팝업으로)
 function anyModal() { return !!document.querySelector('.modal-bg:not(.hidden)'); }
-/** 알릴 것이 있으면 한 번에 하나씩: 팀매칭완료 → 팀 변경 → 전체 공지 → 비료 3회 완료 → 방장 답장 → 맞팜 친구 → (설치 안내) → 알림 켜기 */
+/** 알릴 것이 있으면 한 번에 하나씩: 팀매칭완료 → 팀 변경(새 배정이면 카톡방 안내) → 전체 공지 → 비료 3회 완료 → 방장 답장 → 맞팜 친구 → (설치 안내) → 알림 켜기 */
 function nextPopup(install) {
   if (anyModal() || document.visibilityState === 'hidden') return;
   var mine = isShown('view-team') || isShown('view-mat') || isShown('view-aid');
@@ -1023,15 +1067,19 @@ function nextPopup(install) {
   if ((isShown('view-mat') || isShown('view-aid')) && document.activeElement && document.activeElement.tagName === 'INPUT') return; // 링크를 넣는 중에는 기다림
   if (waitMatched) { showMatched(waitMatched, waitPair); return; }
   if (!mine) return;
-  if (curTeam && curTeam.teamChanged && !acked) { showChanged(); return; }
+  if (curTeam && curTeam.teamChanged && !acked) {
+    if (talkDue() && /^[TM]$/.test(curTeam.changed)) { ackTeamChanged(); showTalk(); } else showChanged(); // 새로 배정된 사람은 카톡방 안내 하나로
+    return;
+  }
+  if (talkDue() && load('olpam_talk_day', '') !== curMe.id + curTeam.talk.room + dayKey()) { showTalk(); return; }
   if (inboxNotice && seenNotices().indexOf(inboxNotice.id) < 0) {
     document.getElementById('notice-title').textContent = inboxNotice.team ? '우리 팀 공지' : '방장 공지';
     document.getElementById('notice-text').innerHTML = withLinks(inboxNotice.text);
     openModal('notice-modal'); return;
   }
   if (newWins().length) { showWin(); return; }
-  if (curMe && OLD_LINK_RE.test(curMe.link || '') && load('olpam_old_at', '') !== curMe.id + dayKey()) { // 하루 한 번
-    document.getElementById('old-hint').innerHTML = (dayKey() < OLD_LINK_END ? '<b>' + oldDate() + '부터</b> 지금 링크는 열리지 않아요' : '지금 링크는 이제 열리지 않아요');
+  if (curMe && (OLD_LINK_RE.test(curMe.link || '') || badLink(curMe.link)) && load('olpam_old_at', '') !== curMe.id + dayKey()) { // 하루 한 번
+    document.getElementById('old-hint').innerHTML = badLink(curMe.link) ? '지금 링크가 <b>잘못 등록돼</b> 열리지 않아요' : (dayKey() < OLD_LINK_END ? '<b>' + oldDate() + '부터</b> 지금 링크는 열리지 않아요' : '지금 링크는 이제 열리지 않아요');
     openModal('old-modal'); return;
   }
   var msgs = newMsgs(), friends = newFriends();
@@ -1376,7 +1424,7 @@ function qrLink() { return curTeam && curTeam.qr != null ? curTeam.qr : CONFIG.Q
 function renderTeam(me, team) {
   curMe = me; curTeam = team;
   document.getElementById('qr-btn').classList.toggle('hidden', !qrLink());
-  renderOldBadge();
+  renderOldBadge(); renderTalk();
   store('olpam_view', { me: me, team: team });
   var fresh = !team.day || team.day === dayKey(); // 하루가 지난 저장 화면은 표시를 비움
   takeAgain(team);
@@ -1396,6 +1444,7 @@ function renderTeam(me, team) {
     return '<div class="mate' + (theyPressed ? ' came' : '') + '"><div class="name">' + (theyPressed
  ? '<span><i>✅</i>' + esc(m.nickname) + '님 방문완료</span>' + tags(m) + '<button class="chip ask" onclick="askMiss(\'' + esc(m.id) + '\')">다시 요청</button>'
       : '<span>' + esc(m.nickname) + '</span>' + tags(m) + '<button class="chip wait" onclick="chipInfo(\'' + esc(m.id) + '\')">미방문</button>') + '</div>' +
+      gotLine((fresh && m.got || 0) + (iPressed && !(fresh && m.iPressed) ? 1 : 0)) +
       (again ? '<div class="again">🔁 올팜에는 안 눌린 걸로 나와요</div>' : '') +
       '<a class="press ' + (iPressed ? 'pressed' : 'green') + '" id="press-' + esc(m.id) + '" href="' + (ok ? esc(m.link) : '#') +
       '" target="_blank" rel="noopener" onclick="return pressMate(\'' + esc(m.id) + '\')">' +
@@ -1404,8 +1453,9 @@ function renderTeam(me, team) {
   var box = document.getElementById('mates');
   if (html !== lastMates || !box.firstChild) { box.innerHTML = html; lastMates = html; } // 바뀐 것이 있을 때만 다시 그림
   document.getElementById('team-name').innerHTML = '<span class="me-name">' + esc(me.nickname) + '</span> 님' + (wait ? ' · 대기방' : '의 팀');
-  document.getElementById('team-summary').textContent = team.mates.length
-    ? '오늘 내 링크를 누른 팀원 ' + pressedMe + '/' + team.mates.length + (fresh && team.bossPressed ? ' · 👑 방장' : '') : '';
+  var got = Math.min(GOT_MAX, team.got == null ? pressedMe : fresh ? team.got : 0);
+  document.getElementById('team-summary').textContent = team.mates.length || got
+    ? '오늘 내가 받은 비료 ' + got + '/' + GOT_MAX + (fresh && team.bossPressed ? ' · 👑 방장' : '') : '';
   var leaveBtn = document.getElementById('leave-btn');
   leaveBtn.textContent = leaving ? '처리 중…' : '올팜그만하기';
   leaveBtn.disabled = leaving;
@@ -1415,6 +1465,48 @@ function renderTeam(me, team) {
   renderBadge(); renderAidBadge();
   if (goPage) runGo();
 }
+/** 오늘 받은 횟수. 팀원·방장·비료눌러주기로 눌린 것을 모두 셈 */
+var GOT_MAX = 3;
+function gotDots(n) {
+  for (var s = '', i = 0; i < GOT_MAX; i++) s += '<b class="' + (i < n ? 'y' : '') + '"></b>';
+  return '<span class="dots">' + s + '</span>' + Math.min(n, GOT_MAX) + '/' + GOT_MAX;
+}
+function gotLine(n) { return '<div class="got' + (n >= GOT_MAX ? ' all' : '') + '">받은 비료 ' + gotDots(n) + '</div>'; }
+/* ---- 카톡방 ---- */
+/** 새로 배정돼 아직 카톡방에 안 들어간 사람인지 (서버가 판단하고, 이 휴대폰에서 들어가기를 누르면 바로 끝) */
+function talkDue() {
+  var t = curMe && curTeam && curTeam.talk;
+  return !!t && t.fresh && load('olpam_talk_in', '') !== curMe.id + t.room;
+}
+function renderTalk() {
+  var t = curMe && curTeam && curTeam.talk, el = document.getElementById('talk');
+  el.classList.toggle('hidden', !t || !isShown('view-team'));
+  if (!t) return;
+  el.href = t.url; el.classList.toggle('new', talkDue());
+}
+/** 이미 들어와 있는 사람은 바로 이동. 5분 안에 다시 누르면 비번이 필요한 것으로 보고 안내를 띄움 */
+function openTalk() {
+  if (talkDue() || Date.now() - load('olpam_talk_at', 0) < 300000) { showTalk(); return false; }
+  store('olpam_talk_at', Date.now());
+  return true;
+}
+function showTalk() {
+  var t = curTeam.talk, team = teamKey(curMe.team), due = talkDue();
+  document.getElementById('talk-title').innerHTML = due ? '<b class="talk-team">' + esc(team) + '</b>에<br>배정됐어요' : esc(t.room) + ' 카톡방';
+  document.getElementById('talk-code').textContent = t.code;
+  document.getElementById('talk-pw-row').classList.toggle('hidden', !t.code);
+  document.getElementById('talk-name').textContent = ((team.match(/\d+\s*팀$/) || [team])[0]) + ' / ' + curMe.nickname;
+  document.getElementById('talk-go').href = t.url;
+  if (due) store('olpam_talk_day', curMe.id + t.room + dayKey()); // 저절로 뜨는 것은 하루 한 번
+  openModal('talk-modal');
+}
+function goTalk() {
+  store('olpam_talk_in', curMe.id + curTeam.talk.room); store('olpam_talk_at', Date.now());
+  api('talkGo', { token: getToken() }, true).catch(function(){});
+  renderTalk(); closeModal('talk-modal');
+  return true;
+}
+function copyTalk(id, what) { copyText(document.getElementById(id).textContent, what + ' 복사했어요.'); }
 /** 자동 탈퇴 시각: 오늘·내일 또는 날짜 (한국 시간) */
 function whenText(iso) {
   var kst = function(t){ return new Date(t + 9 * 3600000).toISOString(); }, t = new Date(iso).getTime(), d = kst(t), h = Number(d.slice(11, 13));
@@ -1487,10 +1579,12 @@ function sendMiss() {
   }).catch(function(){ toast(NET_ERR); });
 }
 /* ---- 곧 안 열리는 예전 링크 ---- */
+/** 잘못 등록돼 눌러도 안 열리는 링크 */
+function badLink(link) { return !!link && !LINK_RE.test(link); }
 function renderOldBadge() {
   var el = document.getElementById('old-badge'), d = OLD_LINK_END.split('-');
-  el.textContent = dayKey() < OLD_LINK_END ? '옛링크 ' + Number(d[1]) + '.' + Number(d[2]) + '일만료' : '옛링크 만료';
-  el.classList.toggle('hidden', !OLD_LINK_RE.test(curMe.link || ''));
+  el.textContent = badLink(curMe.link) ? '링크 확인' : dayKey() < OLD_LINK_END ? '옛링크 ' + Number(d[1]) + '.' + Number(d[2]) + '일만료' : '옛링크 만료';
+  el.classList.toggle('hidden', !OLD_LINK_RE.test(curMe.link || '') && !badLink(curMe.link));
   document.getElementById('top-mat').classList.toggle('has-old', !el.classList.contains('hidden'));
 }
 function oldDate() { var d = OLD_LINK_END.split('-'); return Number(d[1]) + '월 ' + Number(d[2]) + '일'; }
@@ -1884,7 +1978,7 @@ function aidItems() {
     // 같은 링크는 하루 한 번만 효과가 있어 팀 화면에서 누른 것도 누른 것으로 봄
     var before = (x.by || []).some(function(a){ return me.indexOf(a) >= 0; });
     var now = !x.own && !x.iPressed && !before && (did.indexOf(x.id) >= 0 || mates.indexOf(x.member) >= 0);
-    return { id:x.id, member:x.member, nickname:x.nickname, link:x.link, at:x.at, again:x.again, own:x.own,
+    return { id:x.id, member:x.member, nickname:x.nickname, link:x.link, at:x.at, again:x.again, auto:x.auto, own:x.own,
       iPressed:x.iPressed || now || (!x.own && before), count:x.count + (now ? 1 : 0) };
   }).filter(function(x){ return x.count < aidD.max; });
 }
@@ -1898,7 +1992,7 @@ function renderAid() {
   var list = aidItems(), mine = list.filter(function(x){ return x.own; })[0], today = aidD && aidD.day === dayKey();
   document.getElementById('aid-rows').innerHTML = list.map(function(x) {
     var id = esc(x.id), ok = LINK_RE.test(x.link);
-    return '<div class="aid-row">' + face(x.nickname) + '<span class="w"><b class="n"><u>' + esc(x.nickname) + '</u>' + (x.again ? '<em>재요청</em>' : '') + '</b><small class="dots">' + aidDots(x.count) + ' · ' + ago(x.at) + '</small></span>' +
+    return '<div class="aid-row">' + face(x.nickname) + '<span class="w"><b class="n"><u>' + esc(x.nickname) + '</u>' + (x.again ? '<em>재요청</em>' : '') + '</b><small class="dots">' + aidDots(x.count) + (x.auto ? '' : ' · ' + ago(x.at)) + '</small></span>' +
       (x.own ? '<span class="go own">내 링크</span>'
         : '<a class="go ' + (x.iPressed ? 'did' : 'green') + '" id="aid-' + id + '" href="' + (ok ? esc(x.link) : '#') +
           '" target="_blank" rel="noopener" onclick="return pressAid(\'' + id + '\')">' + (x.iPressed ? '누름 ✓' : '눌러주기') + '</a>') + '</div>';
@@ -1907,9 +2001,31 @@ function renderAid() {
   document.getElementById('aid-mine').classList.toggle('hidden', !mine && !done);
   document.getElementById('aid-off').classList.toggle('hidden', !mine);
   document.getElementById('aid-mine-text').innerHTML = mine ? '내 링크<span class="dots">' + aidDots(mine.count) + '</span>' : '내 링크가 3회 다 눌렸어요 🎉';
+  renderNext();
   if (aidBusy) return;
   btn.disabled = !!mine; btn.textContent = mine ? '요청 중' : done ? '재요청' : '요청';
 }
+/* ---- 다음 사람: 아직 안 누른 사람을 위에서부터 한 명씩 ---- */
+var nextAt = 0;
+function aidLeft() { return aidItems().filter(function(x){ return !x.own && !x.iPressed && LINK_RE.test(x.link); }); }
+function renderNext() {
+  var bar = document.getElementById('aid-next'), typing = document.activeElement && document.activeElement.tagName === 'INPUT';
+  var left = isShown('view-aid') && !typing ? aidLeft() : [], x = left[0];
+  bar.classList.toggle('hidden', !x); document.body.classList.toggle('with-next', !!x);
+  if (!x) return;
+  bar.href = x.link; bar.dataset.id = x.id;
+  document.getElementById('aid-next-name').textContent = x.nickname;
+  document.getElementById('aid-next-left').textContent = left.length + '명 남음';
+}
+function pressNext() {
+  if (Date.now() - nextAt < 900) return false; // 두 번 눌러도 한 명만
+  nextAt = Date.now();
+  var ok = pressAid(document.getElementById('aid-next').dataset.id);
+  if (!ok) renderAid();
+  else if (!aidLeft().length) toast('모두 눌러 줬어요 🎉');
+  return ok;
+}
+['focusin', 'focusout'].forEach(function(e){ document.getElementById('view-aid').addEventListener(e, function(){ setTimeout(renderNext, 60); }); });
 /** 버튼 숫자: 내가 아직 안 눌러 준 요청 */
 function renderAidBadge() {
   aidD = aidD || load('olpam_aid', null);
@@ -2064,7 +2180,9 @@ function sendChat(action, data) {
 /* ---- 신청 ---- */
 /** 붙여 넣은 글에서 올팜 링크만 꺼냄 (한글·설명 글은 버림). 없으면 '' */
 function extractLink(text) {
-  var m = String(text).match(/(alwayzshop\.page\.link|go-alwayz\.ilevit\.com|link\.prod\.ilevit\.com)(\/[A-Za-z0-9\-._~%\/?=&+#:]+)/i);
+  var m = String(text).split(/(?=https?:\/\/)/i).map(function(p) { // 링크 두 개가 붙어 있으면 나눠서 제대로 된 것만
+    return p.match(/(alwayzshop\.page\.link|go-alwayz\.ilevit\.com|link\.prod\.ilevit\.com)(\/[A-Za-z0-9\-._~%\/?=&+#:]+)/i);
+  }).filter(function(x){ return x && x[2].length > 3; })[0];
   if (!m) return '';
   var path = m[2].replace(/[.,:]+$/, '');
   try { if (/[ㄱ-힝]/.test(decodeURIComponent(path))) path = path.split(/[?#]/)[0]; } catch (e) { path = path.split(/[?#]/)[0]; }
@@ -2213,6 +2331,8 @@ function renderAdmin(d) {
   if (d.qr != null && document.activeElement !== document.getElementById('qr-link')) document.getElementById('qr-link').value = d.qr;
   document.getElementById('qr-old').textContent = OLD_LINK_RE.test(d.qr || '') ? '옛 링크라 ' + oldDate() + '부터 안 열려요' : '';
   document.getElementById('qr-old').classList.toggle('hidden', !OLD_LINK_RE.test(d.qr || ''));
+  if (d.autoAid != null && document.activeElement !== document.getElementById('auto-aid')) document.getElementById('auto-aid').value = d.autoAid ? 'on' : 'off';
+  if (['talk-url', 'talk-pw'].indexOf((document.activeElement || {}).id) < 0) fillTalkSet();
   if (d.missOut && document.activeElement !== document.getElementById('miss-out')) document.getElementById('miss-out').value = String(d.missOut);
   if (d.entryCode && document.activeElement !== document.getElementById('new-entry')) document.getElementById('new-entry').value = d.entryCode;
   renderChats(d.chats || []);
@@ -2243,7 +2363,7 @@ function renderAdmin(d) {
   if (isShown('view-room')) renderRoomView();
   renderRooms();
   renderApps();
-  renderOld();
+  renderOld(); renderTalkWait(d.talkWait || []);
   renderAidOften(d.aidOften || []);
   renderTelegram(d.telegram || {}, d.reportHour);
   html = '<h3 style="margin-top:0;">자동 탈퇴 내역</h3>' + (d.autoLeaveLog.map(function(e) {
@@ -2378,7 +2498,18 @@ function copyApps(room) {
   copyText(names.join(', '), names.length + '명 이름을 복사했어요.');
 }
 /* ---- 바꿔야 할 링크: 곧 안 열리는 예전 주소를 쓰는 팀원 ---- */
-function oldMembers(room) { return roomMembers(room).concat(room === 'all' && adminD.waitTeam ? adminD.waitTeam.members : []).filter(function(m){ return OLD_LINK_RE.test(m.link || ''); }); }
+function oldMembers(room) { return roomMembers(room).concat(room === 'all' && adminD.waitTeam ? adminD.waitTeam.members : []).filter(function(m){ return OLD_LINK_RE.test(m.link || '') || badLink(m.link); }); }
+/** 새로 배정됐는데 아직 [카톡방 들어가기]를 안 누른 사람 */
+function renderTalkWait(list) {
+  var box = document.getElementById('admin-talk');
+  box.classList.toggle('hidden', !list.length);
+  box.innerHTML = !list.length ? '' : '<h3 style="margin-top:0;">💬 카톡방 미입장 ' + list.length + '명</h3>' + list.map(function(m) {
+    return '<div class="row">' + who(m.nickname, teamKey(m.team), '배정 ' + ago(m.since), '', tags(m)) + '<button class="soft-sky" onclick="talkIn(\'' + esc(m.id) + '\')">들어옴</button></div>';
+  }).join('');
+}
+function talkIn(id) {
+  adminCall('adminTalkIn', { memberId: id }, '확인했어요.', function(d){ d.talkWait = d.talkWait.filter(function(m){ return m.id !== id; }); });
+}
 function renderOld() {
   var box = document.getElementById('admin-old'), n = oldMembers('all').length;
   box.classList.toggle('hidden', !n);
@@ -2490,7 +2621,7 @@ function renderTeams() {
         adminNames[m.id] = m.nickname;
         var hit = q && matchScore(q, m.nickname) > 0;
         return '<div class="row"><span class="who"><b' + (hit ? ' class="hit"' : '') + '>' + esc(m.nickname) + '</b>' +
-          (m.app ? '<em>📱</em>' : '') + (m.pinSet ? '' : '<em>비번 미등록</em>') + tags(m) + '</span>' +
+          (m.app ? '<em>📱</em>' : '') + '<em class="got-n' + (m.got >= GOT_MAX ? ' all' : '') + '">' + (m.got || 0) + '/' + GOT_MAX + '</em>' + (m.pinSet ? '' : '<em>비번 미등록</em>') + tags(m) + '</span>' +
           '<span style="flex:0 0 auto;"><button class="yellow" onclick="adminResetPin(\'' + esc(m.id) + '\')">비번 초기화</button> ' +
           '<button class="orange" onclick="adminDelete(\'' + esc(m.id) + '\')">삭제</button></span></div>';
       }).join('') + '</div>';
@@ -2600,7 +2731,7 @@ function renderRoomView() {
  var today = m.seen && new Date(new Date(m.seen).getTime() + (9 - (adminD.resetHour == null ? 4 : adminD.resetHour)) * 3600000).toISOString().slice(0, 10) === boss.day;
     var info = !m.pinSet ? '<em class="tag t-off">비번 미등록</em>' : '<em class="tag ' + (m.app ? 't-app">📱 설치' : 't-off">미설치') + '</em>' + '<em class="tag ' + (today ? 't-today' : 't-seen') + '">' + (m.seen ? ago(m.seen) + ' 접속' : '접속 없음') + '</em>';
     return '<div class="mate rv-mate"><div class="name"><span class="rv-nick">' + esc(m.nickname) + info + tags(m) + '</span><button class="fix" onclick="openSwap(\'' + id + '\')">' + (wait ? '팀지정' : '바꾸기') + '</button></div>' +
-      '<div class="rv-sub">' + (w && w.since ? '대기 ' + waitTime(w.since) + ' · ' : '') + (m.pinSet ? '오늘 누름 ' + (m.did || 0) + '/' + (n - 1) + ' · ' : '') + '받음 ' + (m.got || 0) + '/' + (n - 1) + '</div>' +
+      '<div class="rv-sub">' + (w && w.since ? '대기 ' + waitTime(w.since) + ' · ' : '') + (m.pinSet ? '오늘 누름 ' + (m.did || 0) + '/' + (n - 1) + ' · ' : '') + '받음 ' + gotDots(m.got || 0) + '</div>' +
       '<a class="press ' + (did ? 'pressed' : m.full ? 'enough' : 'green') + '" id="boss-' + id + '" href="' + (ok ? esc(link) : '#') + '" target="_blank" rel="noopener" onclick="return pressBoss(\'' + id + '\',' + ok + ')">' +
       '<span>비료 링크 눌러주기</span><span class="state">' + (did ? '오늘 누름 ✓' : m.full ? '3회 완료' : '누르기') + '</span></a></div>';
   }).join('');
@@ -2770,6 +2901,25 @@ function adminSetQr() {
   if (!text && !confirm('비우면 팀 화면에서 QR선물 받기 버튼이 숨겨져요. 숨길까요?')) { document.getElementById('qr-link').value = adminD.qr || ''; return; }
   document.getElementById('qr-link').blur();
   adminCall('adminSetQr', { link: link }, link ? 'QR 링크를 바꿨어요.' : 'QR선물 받기 버튼을 숨겼어요.', function(d){ d.qr = link; });
+}
+/** 고른 방의 카톡방 링크와 비번을 보여 줌 */
+function fillTalkSet() {
+  var sel = document.getElementById('talk-room'), t = adminD && (adminD.talks || {});
+  if (!t) return;
+  fillSelect('talk-room', ROOMS.map(function(r){ var n = roomName(r); return '<option value="' + n + '">' + n + (t[n] ? '' : ' (없음)') + '</option>'; }).join(''), sel.value || roomName(ROOMS[0]));
+  var x = t[sel.value] || { url: '', code: '' };
+  document.getElementById('talk-url').value = x.url; document.getElementById('talk-pw').value = x.code;
+}
+function adminSetTalk() {
+  var room = document.getElementById('talk-room').value, text = document.getElementById('talk-url').value.trim(), code = document.getElementById('talk-pw').value.trim(), url = (text.match(/https:\/\/open\.kakao\.com\/[A-Za-z0-9_\-\/]+/) || [''])[0];
+  if (text && !url) { toast('https://open.kakao.com 으로 시작하는 링크를 넣어 주세요.'); return; }
+  if (!text && !confirm(room + ' 카톡방 버튼을 숨길까요?')) { fillTalkSet(); return; }
+  document.activeElement.blur();
+  adminCall('adminSetTalk', { room: room, link: url, code: code }, room + ' 카톡방을 저장했어요.', function(d){ d.talks = d.talks || {}; if (url) d.talks[room] = { url: url, code: code }; else delete d.talks[room]; });
+}
+function adminSetAuto() {
+  var on = document.getElementById('auto-aid').value === 'on';
+  adminCall('adminSetAuto', { on: on }, on ? '오후 3시부터 자동으로 올려요.' : '자동 비료눌러주기를 껐어요.', function(d){ d.autoAid = on; });
 }
 function adminSetMissOut() {
   var n = Number(document.getElementById('miss-out').value), now = adminD.soonLeave.filter(function(m){ return m.miss >= n; }).length;
